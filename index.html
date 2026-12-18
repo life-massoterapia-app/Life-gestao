@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-- { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .font-brand { font-family: 'Cormorant Garamond', Georgia, serif; }
     body { background-color: #050505; color: #FFFFFF; }
     .glass-card { background: #111111; border: 1px solid #262626; }
@@ -209,7 +209,7 @@
     <!-- ALERTAS INTELIGENTES DE AUDITORIA (GERÊNCIA) -->
     <div id="audit-alerts-box" class="hidden space-y-2"></div>
 
-    <!-- ABA 0: PAINEL EXECUTIVO (EXCLUSIVO DIRETORIA / DONO — FORMATO DIDÁTICO) -->
+    <!-- ABA 0: PAINEL EXECUTIVO (EXCLUSIVO DIRETORIA / DONO) -->
     <section id="tab-executive" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -221,10 +221,8 @@
         </button>
       </div>
 
-      <!-- 1. SEMANA + TOTAL DAS MASSAGENS + TOTAL PARA A CLÍNICA -->
       <div id="exec-kpis-box"></div>
 
-      <!-- 2. DINHEIRO (ESPÉCIE) JUNTO, POR DIA E FOTO DO DEPÓSITO -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
@@ -236,7 +234,6 @@
         <div id="exec-cash-deposits-box" class="space-y-2.5"></div>
       </div>
 
-      <!-- 3. CADA FORMA DE PAGAMENTO (DINHEIRO, CRÉDITO, DÉBITO, PIX) -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
@@ -249,7 +246,6 @@
         <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
       </div>
 
-      <!-- 4. TOTAL DE CADA TERAPEUTA -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
@@ -261,7 +257,6 @@
         <div id="exec-therapists-breakdown" class="space-y-2"></div>
       </div>
 
-      <!-- 5. TOTAL DAS MASSAGENS (POR TIPO) -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
@@ -273,7 +268,6 @@
         <div id="exec-service-breakdown" class="space-y-2"></div>
       </div>
 
-      <!-- 6. COMPARATIVO ENTRE AS 10 UNIDADES (QUANDO EM "TODAS AS UNIDADES") -->
       <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
@@ -355,7 +349,6 @@
         <div id="finance-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
       </div>
 
-      <!-- DEPÓSITOS EM DINHEIRO POR DIA -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
           <div>
@@ -378,15 +371,15 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
-          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Meta • Vales</span>
+          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Meta • Vales • Descontos</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos & Vales da Semana</h3>
-          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa / Vale</button>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos, Vales & Descontos da Semana</h3>
+          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa / Ajuste</button>
         </div>
         <div id="expenses-list" class="space-y-2"></div>
       </div>
@@ -602,7 +595,7 @@
             <input type="number" id="sess-base-price" value="220" min="0" step="0.01" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
-            <label class="block text-neutral-400 mb-1">Pagamento</label>
+            <label class="block text-neutral-400 mb-1">Pagamento da Massagem</label>
             <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
               <option value="A">A — Dinheiro</option>
               <option value="C">C — Crédito (+R$ 30)</option>
@@ -612,19 +605,43 @@
           </div>
         </div>
 
-        <div id="single-tip-box">
-          <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
-          <input type="number" id="sess-tip" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
-        </div>
-
-        <div id="dual-tip-box" class="hidden grid grid-cols-2 gap-2.5">
+        <div id="single-tip-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
-            <input type="number" id="sess-tip1" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
+            <input type="number" id="sess-tip" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
-            <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
-            <input type="number" id="sess-tip2" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <label class="block text-neutral-400 mb-1">Pagamento da Caixinha</label>
+            <select id="sess-tip-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Igual ao da massagem</option>
+              <option value="A">A — Dinheiro</option>
+              <option value="C">C — Crédito</option>
+              <option value="D">D — Débito</option>
+              <option value="P">P — Pix</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dual-tip-box" class="hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
+              <input type="number" id="sess-tip1" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
+              <input type="number" id="sess-tip2" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Pagamento das Caixinhas</label>
+            <select id="sess-tip-payment-dual" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Igual ao da massagem</option>
+              <option value="A">A — Dinheiro</option>
+              <option value="C">C — Crédito</option>
+              <option value="D">D — Débito</option>
+              <option value="P">P — Pix</option>
+            </select>
           </div>
         </div>
 
@@ -721,11 +738,11 @@
     </div>
   </div>
 
-  <!-- MODAL NOVA DESPESA / REEMBOLSO / VALE -->
+  <!-- MODAL NOVA DESPESA / REEMBOLSO / VALE / DESCONTO P/ CLÍNICA -->
   <div id="expense-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
     <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
-        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa, Reembolso ou Vale</h3>
+        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa, Reembolso, Vale ou Ajuste</h3>
         <button onclick="closeModal('expense-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
       </div>
 
@@ -736,6 +753,7 @@
             <option value="casa">Despesa da Clínica (Desconta do total da clínica)</option>
             <option value="reembolso">Compra p/ Clínica Paga do Bolso (Despesa + Reembolsar no Fechamento)</option>
             <option value="vale">Vale / Adiantamento de Terapeuta (Descontar no Fechamento)</option>
+            <option value="desconto_clinica">Desconto da Terapeuta p/ Clínica (Ex: taxa esquecida — não é vale)</option>
           </select>
         </div>
 
@@ -745,8 +763,8 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Descrição / Itens Comprados</label>
-          <input type="text" id="exp-desc" placeholder="Ex: Incensos / pano chão / isqueiros..." class="w-full rounded-xl px-3 py-2.5" />
+          <label class="block text-neutral-400 mb-1">Descrição / Motivo</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Taxa cartão esquecida / incensos..." class="w-full rounded-xl px-3 py-2.5" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -828,6 +846,9 @@
     </div>
   </div>
 
+  <!-- CANVAS DE FOGOS DE ARTIFÍCIO (META DA TERAPEUTA) -->
+  <canvas id="fireworks-canvas" class="hidden fixed inset-0 pointer-events-none z-50"></canvas>
+
   <!-- FIREBASE SDK & LÓGICA DO SISTEMA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -871,6 +892,7 @@
     let personalGoalsMap = {};
     let pendingReceiptBase64 = "";
     let pendingDepositReceiptBase64 = "";
+    let fireworksShownKeys = new Set();
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
@@ -902,6 +924,58 @@
 
     function isAdminRole(role) {
       return role === "manager" || role === "owner";
+    }
+
+    function launchFireworks() {
+      const canvas = document.getElementById("fireworks-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove("hidden");
+
+      const colors = ["#ffffff", "#fbbf24", "#34d399", "#60a5fa", "#f472b6"];
+      const particles = [];
+      for (let b = 0; b < 5; b++) {
+        const cx = canvas.width * (0.18 + Math.random() * 0.64);
+        const cy = canvas.height * (0.18 + Math.random() * 0.35);
+        for (let i = 0; i < 30; i++) {
+          const angle = (Math.PI * 2 * i) / 30;
+          const speed = 2.2 + Math.random() * 4.8;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: colors[(b + i) % colors.length]
+          });
+        }
+      }
+
+      let frame = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.alpha -= 0.018;
+          if (p.alpha > 0) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        frame++;
+        if (frame < 80) requestAnimationFrame(step);
+        else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(step);
     }
 
     function calculateWeeklyPrize(totalWeek) {
@@ -1145,6 +1219,20 @@
       return dualSum > 0 ? dualSum : 0;
     }
 
+    function getSessionTipPayment(s) {
+      return s.tipPayment || s.payment || "A";
+    }
+
+    function getSessionAmountForMethod(s, code) {
+      const massageVal = getSessionMassageValue(s);
+      const tipVal = getSessionTipValue(s);
+      const tipCode = getSessionTipPayment(s);
+      let total = 0;
+      if (s.payment === code) total += massageVal;
+      if (tipVal > 0 && tipCode === code) total += tipVal;
+      return total;
+    }
+
     function getSessionMassageValue(s) {
       const explicitBase = Number(s.basePrice);
       if (!Number.isNaN(explicitBase) && explicitBase > 0) {
@@ -1174,6 +1262,12 @@
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
+    function getClinicTherapistDeductionsTotal(weekExpenses) {
+      return (weekExpenses || [])
+        .filter(e => e.type === "desconto_clinica")
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
     function getWeekCashOutflows(weekExpenses) {
       return (weekExpenses || [])
         .filter(e => e.type === "casa" || e.type === "vale")
@@ -1181,9 +1275,7 @@
     }
 
     function getCashNetAmount(sessions, expenses = []) {
-      const cashGross = (sessions || [])
-        .filter(s => s.payment === "A")
-        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const cashGross = (sessions || []).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const outflows = getWeekCashOutflows(expenses);
       return Math.max(0, cashGross - outflows);
     }
@@ -1215,8 +1307,9 @@
 
     function computeUnitCycleNetBalance(unitName, weekStartStr, uSessions, uExpenses) {
       const clinicExp = getClinicExpensesTotal(uExpenses);
+      const deductionsToClinic = getClinicTherapistDeductionsTotal(uExpenses);
       if (!uSessions || uSessions.length === 0) {
-        return -clinicExp;
+        return deductionsToClinic - clinicExp;
       }
 
       const uBruto = sumSessionsWithoutFee(uSessions);
@@ -1237,7 +1330,7 @@
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
       const managerBonus = 200 + prize;
 
-      return uHouse + uPenalties - managerBonus - clinicExp;
+      return uHouse + uPenalties + deductionsToClinic - managerBonus - clinicExp;
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -1262,15 +1355,15 @@
       let grandTips = 0;
 
       const rowsHtml = methods.map(m => {
-        const filtered = sessions.filter(s => s.payment === m.code);
+        const filtered = sessions.filter(s => s.payment === m.code || (getSessionTipValue(s) > 0 && getSessionTipPayment(s) === m.code));
         const count = filtered.length;
-        const rawNoFeeSum = filtered.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+        const rawNoFeeSum = sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, m.code), 0);
         const isCashRow = m.code === "A";
         const appliedCashOutflow = isCashRow ? Math.min(rawNoFeeSum, cashOutflows) : 0;
         const displaySum = isCashRow ? Math.max(0, rawNoFeeSum - cashOutflows) : rawNoFeeSum;
 
-        const feeSum = filtered.reduce((acc, s) => acc + getSessionCardFee(s), 0);
-        const tipSum = filtered.reduce((acc, s) => acc + getSessionTipValue(s), 0);
+        const feeSum = sessions.filter(s => s.payment === m.code).reduce((acc, s) => acc + getSessionCardFee(s), 0);
+        const tipSum = sessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === m.code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
         grandNoFeeSum += displaySum;
         grandFees += feeSum;
@@ -1321,7 +1414,7 @@
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0), cashOutflows))}` : ""} • Acréscimos R$ 30 fora: -${formatBRL(grandFees)}
+              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""} • Acréscimos R$ 30 fora: -${formatBRL(grandFees)}
             </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
@@ -1343,17 +1436,19 @@
         return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em ${label.toLowerCase()} neste ciclo.</p>`;
       }
 
-      const methodNoFeeSum = methodSessions.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
-      const methodTipsSum = methodSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
+      const methodNoFeeSum = methodSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, code), 0);
+      const methodTipsSum = methodSessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
       const items = methodSessions.map((s, idx) => {
         const therapistsLabel = escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist);
         const massageVal = getSessionMassageValue(s);
         const tipVal = getSessionTipValue(s);
-        const valueWithoutFee = getSessionValueWithoutFee(s);
+        const tipCode = getSessionTipPayment(s);
+        const valueInMethod = getSessionAmountForMethod(s, code);
 
         const detailParts = [];
-        if (tipVal > 0) detailParts.push(`Massagem ${formatBRL(massageVal)} + Caixinha ${formatBRL(tipVal)}`);
+        if (s.payment === code) detailParts.push(`Massagem ${formatBRL(massageVal)}`);
+        if (tipVal > 0 && tipCode === code) detailParts.push(`Caixinha ${formatBRL(tipVal)}`);
 
         return `
           <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
@@ -1370,7 +1465,7 @@
               </p>
             </div>
             <div class="text-right shrink-0">
-              <strong class="text-sm text-white">${formatBRL(valueWithoutFee)}</strong>
+              <strong class="text-sm text-white">${formatBRL(valueInMethod)}</strong>
               ${detailParts.length ? `<span class="block text-[10px] text-neutral-400">${detailParts.join(" • ")}</span>` : ""}
             </div>
           </div>
@@ -1382,7 +1477,7 @@
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Massagem + Caixinha)</span>
-            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "cliente" : "clientes"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}</span>
+            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "lançamento" : "lançamentos"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}</span>
           </div>
           <strong class="text-base text-white">${formatBRL(methodNoFeeSum)}</strong>
         </div>
@@ -1433,9 +1528,7 @@
     }
 
     function buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits) {
-      const cashGrossTotal = weekSessions
-        .filter(s => s.payment === "A")
-        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const cashGrossTotal = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const cashOutflowsTotal = getWeekCashOutflows(weekExpenses);
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
       const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
@@ -1445,8 +1538,8 @@
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions
-          .filter(s => s.date === dayStr && s.payment === "A")
-          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+          .filter(s => s.date === dayStr)
+          .reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
 
         const dayOut = weekExpenses
           .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
@@ -1548,6 +1641,10 @@
           .filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
           .reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
+        const deductionsSum = weekExpenses
+          .filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
         const reembolsoSum = weekExpenses
           .filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
           .reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -1563,12 +1660,13 @@
         const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
         const managerExtra = (!isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
 
-        const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum + managerExtra);
+        const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum - deductionsSum + managerExtra);
 
         const details = [];
         details.push(`${count} ${count === 1 ? "atendimento" : "atendimentos"}`);
         if (tipsMember > 0) details.push(`inclui ${formatBRL(tipsMember)} de caixinha`);
         if (valesSum > 0) details.push(`desc. ${formatBRL(valesSum)} de vale`);
+        if (deductionsSum > 0) details.push(`desc. ${formatBRL(deductionsSum)} p/ clínica`);
         if (reembolsoSum > 0) details.push(`+${formatBRL(reembolsoSum)} reembolso`);
         if (penalty > 0) details.push(`-R$ 110 meta`);
         if (managerExtra > 0) details.push(`+${formatBRL(managerExtra)} gerência/prêmio`);
@@ -2080,6 +2178,8 @@
       document.getElementById("sess-service").selectedIndex = 0;
       document.getElementById("sess-partner").value = "";
       document.getElementById("sess-payment").value = "A";
+      document.getElementById("sess-tip-payment").value = "";
+      document.getElementById("sess-tip-payment-dual").value = "";
       document.getElementById("sess-tip").value = "0";
       document.getElementById("sess-tip1").value = "0";
       document.getElementById("sess-tip2").value = "0";
@@ -2119,6 +2219,10 @@
       document.getElementById("sess-partner").value = s.partner || "";
       document.getElementById("sess-base-price").value = getSessionMassageValue(s);
       document.getElementById("sess-payment").value = s.payment;
+
+      const tipPayVal = (s.tipPayment && s.tipPayment !== s.payment) ? s.tipPayment : "";
+      document.getElementById("sess-tip-payment").value = tipPayVal;
+      document.getElementById("sess-tip-payment-dual").value = tipPayVal;
 
       if (mode === "4maos" && s.partner) {
         document.getElementById("sess-tip1").value = s.tip1 ?? 0;
@@ -2173,6 +2277,9 @@
       } else if (type === "reembolso") {
         box.classList.remove("hidden");
         label.innerText = "Quem Pagou do Próprio Bolso (Para Reembolsar)?";
+      } else if (type === "desconto_clinica") {
+        box.classList.remove("hidden");
+        label.innerText = "De Qual Terapeuta Descontar (Fica p/ Clínica)?";
       } else {
         box.classList.remove("hidden");
         label.innerText = "Qual Terapeuta Pegou o Vale (Para Descontar)?";
@@ -2362,9 +2469,14 @@
 
       document.getElementById("preview-base").innerText = formatBRL(calc.basePrice);
 
+      const tipPaySelected = isDual4Hands
+        ? document.getElementById("sess-tip-payment-dual").value
+        : document.getElementById("sess-tip-payment").value;
+      const tipPayLabel = tipPaySelected && tipPaySelected !== pay ? ` • caixinha ${tipPaySelected}` : "";
+
       document.getElementById("preview-total-charged").innerText = isCashPayment(pay)
-        ? (calc.tip > 0 ? `${formatBRL(calc.totalCharged)} (inclui ${formatBRL(calc.tip)} caixinha)` : formatBRL(calc.totalCharged))
-        : `${formatBRL(calc.totalCharged)} (+R$ 30${calc.tip > 0 ? ` + ${formatBRL(calc.tip)} caixinha` : ""})`;
+        ? (calc.tip > 0 ? `${formatBRL(calc.totalCharged)} (inclui ${formatBRL(calc.tip)} caixinha${tipPayLabel})` : formatBRL(calc.totalCharged))
+        : `${formatBRL(calc.totalCharged)} (+R$ 30${calc.tip > 0 ? ` + ${formatBRL(calc.tip)} caixinha${tipPayLabel}` : ""})`;
 
       if (isDual4Hands) {
         if (calc.comm1 === calc.comm2) {
@@ -2391,6 +2503,10 @@
       const partner = mode === "4maos" ? document.getElementById("sess-partner").value : "";
       const basePrice = Number(document.getElementById("sess-base-price").value || 0);
       const payment = document.getElementById("sess-payment").value;
+      const tipPaymentRaw = (mode === "4maos" && partner)
+        ? document.getElementById("sess-tip-payment-dual").value
+        : document.getElementById("sess-tip-payment").value;
+      const tipPayment = tipPaymentRaw || payment;
       const client = document.getElementById("sess-client").value.trim();
 
       if (!date || !time || !therapist || basePrice <= 0) {
@@ -2424,6 +2540,7 @@
         tip: calc.tip,
         tip1: calc.tip1,
         tip2: calc.tip2,
+        tipPayment,
         totalCharged: calc.totalCharged,
         comm1: calc.comm1,
         comm2: calc.comm2,
@@ -2534,7 +2651,9 @@
 
     window.saveExpense = async () => {
       const type = document.getElementById("exp-type").value;
-      const therapist = (type === "vale" || type === "reembolso") ? document.getElementById("exp-therapist").value : "";
+      const therapist = (type === "vale" || type === "reembolso" || type === "desconto_clinica")
+        ? document.getElementById("exp-therapist").value
+        : "";
       const rawDesc = document.getElementById("exp-desc").value.trim();
       const amount = Number(document.getElementById("exp-amount").value || 0);
       const date = document.getElementById("exp-date").value;
@@ -2542,13 +2661,15 @@
 
       if (!date) return alert("Selecione a data.");
       if (amount <= 0) return alert("Informe um valor válido.");
-      if (type !== "vale" && !rawDesc) return alert("Informe a descrição da despesa.");
+      if (type !== "vale" && type !== "desconto_clinica" && !rawDesc) return alert("Informe a descrição da despesa.");
 
       let desc = rawDesc;
       if (type === "vale") {
         desc = `Vale ${therapist}${rawDesc ? ` — ${rawDesc}` : ""}`;
       } else if (type === "reembolso") {
         desc = `${rawDesc} (Pago por ${therapist})`;
+      } else if (type === "desconto_clinica") {
+        desc = rawDesc ? `${rawDesc} (Desc. ${therapist} p/ clínica)` : `Desconto ${therapist} p/ clínica`;
       }
 
       const btn = document.getElementById("btn-save-expense");
@@ -2659,7 +2780,7 @@
       }
     };
 
-    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName, managerExtra = 0) => {
+    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName, managerExtra = 0, deductionsSum = 0) => {
       const metaLine = count === 0
         ? `• Escala: Folga / Não atendeu na semana (Isenta)`
         : isExempt
@@ -2679,6 +2800,7 @@
       if (totalTips > 0) lines.push(`• Caixinhas (100%): + ${formatBRL(totalTips)}`);
       if (reembolsoSum > 0) lines.push(`• Reembolso Despesas Clínica: + ${formatBRL(reembolsoSum)}`);
       if (valesSum > 0) lines.push(`• Vales Adiantados: - ${formatBRL(valesSum)}`);
+      if (deductionsSum > 0) lines.push(`• Descontos p/ Clínica: - ${formatBRL(deductionsSum)}`);
       lines.push(`*Valor Líquido a Receber: ${formatBRL(netPay)}*`);
 
       const msg = lines.join("\n");
@@ -2794,14 +2916,14 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-neutral-800/90">
             <div class="bg-black/75 border border-neutral-800 rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Semana (Base da Semana)</p>
+              <p class="text-[10px] uppercase text-neutral-400">Total Semana</p>
               <p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p>
               <p class="text-[10px] text-neutral-400 mt-0.5">Soma das massagens realizadas na semana</p>
             </div>
             <div class="bg-black/75 border border-neutral-800 rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Total das Massagens</p>
-              <p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5">${count} ${count === 1 ? "massagem" : "massagens"} • sem caixinha</p>
+              <p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p>
+              <p class="text-lg font-bold text-white mt-0.5">${formatBRL(totalForClinic)}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">${count} ${count === 1 ? "massagem" : "massagens"} • saldo da clínica</p>
             </div>
           </div>
         </div>
@@ -2824,7 +2946,7 @@
 
       const inlineDrawer = document.getElementById("exec-method-inline-drawer");
       if (expandedMethodCode === "A" || expandedMethodCode === "C" || expandedMethodCode === "D" || expandedMethodCode === "P") {
-        const drawerSessions = weekSessions.filter(s => s.payment === expandedMethodCode);
+        const drawerSessions = weekSessions.filter(s => s.payment === expandedMethodCode || (getSessionTipValue(s) > 0 && getSessionTipPayment(s) === expandedMethodCode));
         const drawerHtml = buildMethodListHTML(drawerSessions, expandedMethodCode, isAllUnits);
         inlineDrawer.classList.remove("hidden");
         inlineDrawer.innerHTML = `
@@ -2858,7 +2980,7 @@
 
           const uWeekSum = sumSessionsWithoutFee(uSess);
           const uClinicTotal = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
-          const uCashIn = uSess.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+          const uCashIn = uSess.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
           const uCashOut = getWeekCashOutflows(uExp);
           const uExpectedDep = Math.max(0, uCashIn - uCashOut);
           const uDepSum = uDep.reduce((acc, d) => acc + Number(d.amount || 0), 0);
@@ -3070,27 +3192,29 @@
 
       if (isAdmin) {
         const weekBrutoTotal = sumSessionsWithoutFee(weekSessions);
-        const cardWithoutFeeTotal = weekSessions
-          .filter(s => s.payment === "C" || s.payment === "D")
-          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
-        const pixWithoutFeeTotal = weekSessions
-          .filter(s => s.payment === "P")
-          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+        const totalForClinic = isAllUnits
+          ? ALL_UNITS.reduce((sum, uName) => {
+              const uSess = weekSessions.filter(s => s.unit === uName);
+              const uExp = weekExpenses.filter(e => e.unit === uName);
+              return sum + computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
+            }, 0)
+          : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+
         const cashReceived = getCashNetAmount(weekSessions, weekExpenses);
 
         kpiContainer.innerHTML = `
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Semana</p>
-              <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro: ${formatBRL(cashReceived)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="hero-card rounded-xl p-3.5">
+              <p class="text-[10px] uppercase text-neutral-400">Total Semana</p>
+              <p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(cashReceived)}</p>
             </div>
-            <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Cartão (c/ Caixinha)</p>
-              <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(cardWithoutFeeTotal)}</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5">${pixWithoutFeeTotal > 0 ? `Pix: ${formatBRL(pixWithoutFeeTotal)}` : "R$ 30 fora"}</p>
+            <div class="hero-card rounded-xl p-3.5">
+              <p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p>
+              <p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">Após repasses, prêmios e despesas</p>
             </div>
-            <div class="glass-card rounded-xl p-3">
+            <div class="glass-card rounded-xl p-3.5">
               <p class="text-[10px] uppercase text-neutral-400">Atendimentos</p>
               <p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p>
               <p class="text-[10px] text-neutral-400 mt-0.5">${weekSessions.filter(s => Boolean(s.partner)).length} em 4 mãos</p>
@@ -3110,13 +3234,14 @@
           e.unit === currentUser.unit && e.therapist === currentUser.name && e.date >= week.startStr && e.date <= week.endStr
         );
         const myVales = myExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const myDeductions = myExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
         const staffObj = staffList.find(m => m.name === currentUser.name);
         const isExempt = isStaffExemptForWeek(staffObj, week.startStr);
         const remaining = Math.max(0, 8 - myCount);
         const penalty = (!isExempt && myCount > 0 && remaining > 0) ? 110 : 0;
-        const netToReceive = Math.max(0, grossComm + myReembolsos - penalty - myVales);
+        const netToReceive = Math.max(0, grossComm + myReembolsos - penalty - myVales - myDeductions);
 
         const metaStatusText = myCount === 0
           ? "Sem atendimentos na semana"
@@ -3130,11 +3255,23 @@
         if (myReembolsos > 0) subNotes.push(`+${formatBRL(myReembolsos)} reembolso`);
         if (penalty > 0) subNotes.push(`-R$ 110 meta`);
         if (myVales > 0) subNotes.push(`-${formatBRL(myVales)} vales`);
+        if (myDeductions > 0) subNotes.push(`-${formatBRL(myDeductions)} desc. clínica`);
 
         const targetUnitForGoal = currentUser.unit || "Botafogo";
         const personalGoalTarget = getPersonalGoalTarget(targetUnitForGoal, week.startStr, currentUser.name);
         const activeInput = document.getElementById("personal-goal-input");
         const isTypingGoal = activeInput && document.activeElement === activeInput;
+
+        const clinicGoalHit = !isExempt && myCount >= 8;
+        const personalGoalHit = personalGoalTarget > 0 && grossComm >= personalGoalTarget;
+        if (clinicGoalHit) {
+          const k = `clinic_${targetUnitForGoal}_${week.startStr}_${currentUser.name}`;
+          if (!fireworksShownKeys.has(k)) { fireworksShownKeys.add(k); launchFireworks(); }
+        }
+        if (personalGoalHit) {
+          const k = `personal_${targetUnitForGoal}_${week.startStr}_${currentUser.name}`;
+          if (!fireworksShownKeys.has(k)) { fireworksShownKeys.add(k); launchFireworks(); }
+        }
 
         let goalWidgetHtml = "";
         if (personalGoalTarget > 0) {
@@ -3238,7 +3375,10 @@
       const dayCardsHtml = weekDays.map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
         const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
-        const dayChargedSum = daySessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
+        const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
+        const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
+        const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
+        const dayCash = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
         const dayTherapistCommSum = daySessions.reduce((acc, s) => {
           const comms = getSessionCommissions(s);
           const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
@@ -3252,6 +3392,7 @@
               const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
               const massageVal = getSessionMassageValue(s);
               const tipAmount = getSessionTipValue(s);
+              const tipCode = getSessionTipPayment(s);
               const valueWithoutFee = getSessionValueWithoutFee(s);
               const chargedVal = getSessionTotalCharged(s);
               const displayValue = isAdmin ? formatBRL(valueWithoutFee) : formatBRL(myComm);
@@ -3260,13 +3401,14 @@
 
               let tipBadge = "";
               if (tipAmount > 0) {
+                const tipPayTag = tipCode && tipCode !== s.payment ? ` • ${escapeHtml(tipCode)}` : "";
                 if (s.partner) {
                   const parts = [];
                   if (t1Tip > 0) parts.push(`${escapeHtml(s.therapist)}: ${formatBRL(t1Tip)}`);
                   if (t2Tip > 0) parts.push(`${escapeHtml(s.partner)}: ${formatBRL(t2Tip)}`);
-                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha (${parts.join(" • ")})</span>`;
+                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha${tipPayTag} (${parts.join(" • ")})</span>`;
                 } else {
-                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>`;
+                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha${tipPayTag} ${formatBRL(tipAmount)}</span>`;
                 }
               }
 
@@ -3322,8 +3464,8 @@
         const dayHeaderRight = isAdmin
           ? `<div class="flex items-center gap-2.5 flex-wrap justify-end">
                <div class="text-right">
-                 <span class="text-xs font-bold text-white">Soma Dia (Massagens): ${formatBRL(dayMassageSum)}</span>
-                 ${dayChargedSum !== dayMassageSum ? `<span class="block text-[10px] text-neutral-400">Cobrado: ${formatBRL(dayChargedSum)}</span>` : ""}
+                 <span class="text-xs font-bold text-white">Semana Dia: ${formatBRL(dayMassageSum)}</span>
+                 <span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din ${formatBRL(dayCash)}</span>
                </div>
                ${addDayBtnHtml}
              </div>`
@@ -3414,11 +3556,11 @@
       const weekBrutoMassages = sumSessionsWithoutFee(weekSessions);
       const weekLiquidTotal = sumSessionsLiquidWithoutFee(weekSessions);
 
-      const totalCashGross = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const totalCashGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const weekCashOutflows = getWeekCashOutflows(weekExpenses);
       const totalCashOnly = getCashNetAmount(weekSessions, weekExpenses);
-      const totalCardNoFee = weekSessions.filter(s => s.payment === "C" || s.payment === "D").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
-      const totalPixNoFee = weekSessions.filter(s => s.payment === "P").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const totalCardNoFee = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C") + getSessionAmountForMethod(s, "D"), 0);
+      const totalPixNoFee = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
       const totalCardPixExtras = weekSessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
       const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
@@ -3426,6 +3568,7 @@
       const girlsGrossPay = Math.max(0, weekBrutoMassages - totalHouseFromSessions);
 
       const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
+      const therapistDeductionsToClinic = getClinicTherapistDeductionsTotal(weekExpenses);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
       const totalValesWeek = weekExpenses
         .filter(e => e.type === "vale")
@@ -3440,7 +3583,7 @@
 
       const finDrawer = document.getElementById("finance-method-inline-drawer");
       if (expandedFinanceMethodCode === "A" || expandedFinanceMethodCode === "C" || expandedFinanceMethodCode === "D" || expandedFinanceMethodCode === "P") {
-        const drawerSessions = weekSessions.filter(s => s.payment === expandedFinanceMethodCode);
+        const drawerSessions = weekSessions.filter(s => s.payment === expandedFinanceMethodCode || (getSessionTipValue(s) > 0 && getSessionTipPayment(s) === expandedFinanceMethodCode));
         const drawerHtml = buildMethodListHTML(drawerSessions, expandedFinanceMethodCode, isAllUnits);
         finDrawer.classList.remove("hidden");
         finDrawer.innerHTML = `
@@ -3462,8 +3605,8 @@
 
       const dailyDepositsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions
-          .filter(s => s.date === dayStr && s.payment === "A")
-          .reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
+          .filter(s => s.date === dayStr)
+          .reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
 
         const dayDrawerOut = weekExpenses
           .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
@@ -3593,6 +3736,10 @@
           .filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
           .reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
+        const deductionsSum = weekExpenses
+          .filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
         const reembolsoSum = weekExpenses
           .filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
           .reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -3605,7 +3752,7 @@
         const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
 
-        const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum + extraManagerPay);
+        const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum - deductionsSum + extraManagerPay);
         girlsNetPayTotal += netPay;
 
         let statusLine = "";
@@ -3623,6 +3770,7 @@
         if (totalTipsMember > 0) extraTags.push(`<span class="text-emerald-400">+${formatBRL(totalTipsMember)} caixinha</span>`);
         if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso despesa</span>`);
         if (valesSum > 0) extraTags.push(`<span class="text-amber-300">-${formatBRL(valesSum)} vale</span>`);
+        if (deductionsSum > 0) extraTags.push(`<span class="text-rose-300">-${formatBRL(deductionsSum)} desc. clínica</span>`);
 
         const safeMemberName = escapeHtml(member.name);
         const safeUnitLabel = escapeHtml(unitLabel);
@@ -3648,7 +3796,7 @@
                     ${weekExempt ? "Cobrar 110" : "Isentar"}
                   </button>
                 ` : ""}
-                <button onclick="copyPayrollWhatsApp('${safeMemberName}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${escapeHtml(week.label)}', '${safeUnitLabel}', ${extraManagerPay})" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
+                <button onclick="copyPayrollWhatsApp('${safeMemberName}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${escapeHtml(week.label)}', '${safeUnitLabel}', ${extraManagerPay}, ${deductionsSum})" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
                   Copiar
                 </button>
               </div>
@@ -3672,15 +3820,15 @@
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">SEMANA</span>
+            <span class="text-neutral-400 block">TOTAL SEMANA</span>
             <strong class="text-base text-white">${formatBRL(weekBrutoMassages)}</strong>
             <span class="block text-[10px] text-neutral-400">Dinheiro líq. (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} atendimentos</span>
             <span class="block text-[10px] text-amber-300">Bruto A: ${formatBRL(totalCashGross)} • Desc. vales/desp.: -${formatBRL(Math.min(totalCashGross, weekCashOutflows))}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Total Líquido (Mass. + Caixinha)</span>
-            <strong class="text-base text-white">${formatBRL(weekLiquidTotal)}</strong>
-            <span class="block text-[10px] text-emerald-300">Caixinhas: ${formatBRL(totalTipsAll)} • R$ 30 fora: -${formatBRL(totalCardPixExtras)}</span>
+            <span class="text-neutral-400 block">TOTAL PARA A CLÍNICA</span>
+            <strong class="text-base text-white">${formatBRL(finalHouseBalance)}</strong>
+            <span class="block text-[10px] text-emerald-300">Desc. p/ clínica: +${formatBRL(therapistDeductionsToClinic)} • Caixinhas: ${formatBRL(totalTipsAll)}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Cartão & Pix (c/ Caixinha)</span>
@@ -3714,6 +3862,10 @@
                 <strong class="sheet-val text-emerald-400">+ ${formatBRL(totalPenaltiesCollected)}</strong>
               </div>
               <div class="sheet-row">
+                <span class="text-neutral-300">(+) DESC. TERAPEUTA <span class="text-[10px] text-neutral-400">(fica p/ clínica)</span></span>
+                <strong class="sheet-val text-emerald-400">+ ${formatBRL(therapistDeductionsToClinic)}</strong>
+              </div>
+              <div class="sheet-row">
                 <span class="text-neutral-300">(−) GERÊNCIA <span class="text-[10px] text-neutral-400">(fixo)</span></span>
                 <strong class="sheet-val text-neutral-300">- ${formatBRL(managerFixed)}</strong>
               </div>
@@ -3734,7 +3886,7 @@
                 <strong class="sheet-val text-neutral-300">- ${formatBRL(clinicExpensesTotal)}</strong>
               </div>
               <div class="sheet-row bg-white text-black font-bold">
-                <span class="uppercase tracking-wider">TOTAL</span>
+                <span class="uppercase tracking-wider">TOTAL PARA A CLÍNICA</span>
                 <span class="sheet-val text-sm">${formatBRL(finalHouseBalance)}</span>
               </div>
             </div>
@@ -3781,6 +3933,8 @@
             let badgeHtml = "";
             if (e.type === "vale") {
               badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Descontado de ${escapeHtml(e.therapist)}</span>`;
+            } else if (e.type === "desconto_clinica") {
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200">Desc. ${escapeHtml(e.therapist)} • Fica p/ Clínica</span>`;
             } else if (e.type === "reembolso") {
               badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Despesa da Clínica • Reembolsar ${escapeHtml(e.therapist)}</span>`;
             } else {
@@ -3802,13 +3956,13 @@
               </div>
             `;
           }).join("")
-        : `<p class="text-xs text-neutral-500">Nenhuma despesa, reembolso ou vale lançado neste ciclo.</p>`;
+        : `<p class="text-xs text-neutral-500">Nenhuma despesa, reembolso, vale ou desconto lançado neste ciclo.</p>`;
     }
 
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
       const rows = [headers.map(escapeCsvCell).join(";")];
 
       sortSessionsChronologically(
@@ -3828,6 +3982,7 @@
           s.service,
           s.client || "",
           s.payment,
+          getSessionTipPayment(s),
           massageVal.toFixed(2).replace(".", ","),
           tipVal.toFixed(2).replace(".", ","),
           noFeeVal.toFixed(2).replace(".", ","),
