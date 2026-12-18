@@ -1274,6 +1274,22 @@
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
+    function getDayCashNet(dayStr, daySessions, weekExpenses) {
+      const cashIn = (daySessions || []).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+      const dayVales = (weekExpenses || [])
+        .filter(e => e.date === dayStr && e.type === "vale")
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const dayClinicExp = (weekExpenses || [])
+        .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "reembolso"))
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      return {
+        cashIn,
+        dayVales,
+        dayClinicExp,
+        netCash: Math.max(0, cashIn - dayVales - dayClinicExp)
+      };
+    }
+
     function getCashNetAmount(sessions, expenses = []) {
       const cashGross = (sessions || []).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const outflows = getWeekCashOutflows(expenses);
@@ -1331,6 +1347,82 @@
       const managerBonus = 200 + prize;
 
       return uHouse + uPenalties + deductionsToClinic - managerBonus - clinicExp;
+    }
+
+    function buildAdminDayByTherapistHTML(daySessions, dayStr, isAllUnits, weekExpenses) {
+      if (!daySessions.length) {
+        return `<p class="text-xs text-neutral-500 py-1">Nenhuma massagem neste dia.</p>`;
+      }
+
+      const grouped = new Map();
+      daySessions.forEach(s => {
+        const key = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(s);
+      });
+
+      return Array.from(grouped.entries()).map(([groupName, list]) => {
+        const groupMassageSum = list.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+        const groupTipSum = list.reduce((acc, s) => acc + getSessionTipValue(s), 0);
+        const groupValesDay = (weekExpenses || [])
+          .filter(e => e.date === dayStr && e.type === "vale" && groupName.includes(e.therapist))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const rowsHtml = list.map((s, idx) => {
+          const massageVal = getSessionMassageValue(s);
+          const tipAmount = getSessionTipValue(s);
+          const tipCode = getSessionTipPayment(s);
+          const chargedVal = getSessionTotalCharged(s);
+          const tipBadge = tipAmount > 0
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)} (${escapeHtml(tipCode)})</span>`
+            : "";
+
+          return `
+            <div class="bg-black border border-neutral-800 rounded-xl p-2.5 flex items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">${idx + 1}ª</span>
+                  <span class="text-xs font-bold text-white">${escapeHtml(s.time)}</span>
+                  ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${escapeHtml(s.unit)}</span>` : ""}
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${escapeHtml(getPaymentLabel(s.payment))}</span>
+                  ${tipBadge}
+                </div>
+                <p class="text-xs text-neutral-300">
+                  ${escapeHtml(s.service)}${s.client ? ` • <span class="text-neutral-400">${escapeHtml(s.client)}</span>` : ""}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-white">${formatBRL(massageVal)}</p>
+                <p class="text-[10px] text-neutral-400">Cobrado: ${formatBRL(chargedVal)}</p>
+                <div class="flex items-center justify-end gap-2 mt-0.5">
+                  <button onclick="openEditSessionModal('${s.id}')" class="text-[10px] text-neutral-300 hover:text-white underline">Editar</button>
+                  <button onclick="deleteSession('${s.id}')" class="text-[10px] text-neutral-500 hover:text-red-400">Excluir</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-neutral-950/90 border border-neutral-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap border-b border-neutral-800/80 pb-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-white">${escapeHtml(groupName)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-white text-black font-semibold">
+                  ${list.length} ${list.length === 1 ? "massagem" : "massagens"}
+                </span>
+                ${groupValesDay > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Vale do dia: -${formatBRL(groupValesDay)}</span>` : ""}
+              </div>
+              <div class="text-right text-[11px] text-neutral-300">
+                Massagens: <strong class="text-white">${formatBRL(groupMassageSum)}</strong>
+                ${groupTipSum > 0 ? ` • Caixinha: <strong class="text-emerald-300">${formatBRL(groupTipSum)}</strong>` : ""}
+              </div>
+            </div>
+            <div class="space-y-1.5">${rowsHtml}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -1537,15 +1629,8 @@
       const weekDays = getWeekDaysList(week.startStr);
 
       const daysRowsHtml = weekDays.map(dayStr => {
-        const dayCashIn = weekSessions
-          .filter(s => s.date === dayStr)
-          .reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
-
-        const dayOut = weekExpenses
-          .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
-          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-        const dayNetCash = Math.max(0, dayCashIn - dayOut);
+        const daySessions = weekSessions.filter(s => s.date === dayStr);
+        const dayCashInfo = getDayCashNet(dayStr, daySessions, weekExpenses);
         const dayDeps = weekDeposits.filter(d => d.date === dayStr);
         const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
 
@@ -1571,12 +1656,12 @@
               <div>
                 <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
                 <span class="block text-[10px] text-neutral-400">
-                  Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong>
+                  Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashInfo.cashIn)}</strong>${dayCashInfo.dayVales > 0 ? ` • Vales do dia: -${formatBRL(dayCashInfo.dayVales)}` : ""}${dayCashInfo.dayClinicExp > 0 ? ` • Desp. dia: -${formatBRL(dayCashInfo.dayClinicExp)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong>
                 </span>
               </div>
               <div class="text-right">
-                <span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span>
-                <strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong>
+                <span class="text-[10px] text-neutral-400 block">Dinheiro líq. do dia</span>
+                <strong class="text-sm text-white">${formatBRL(dayCashInfo.netCash)}</strong>
               </div>
             </div>
             ${photosButtonsHtml ? `<div class="flex items-center gap-2 flex-wrap pt-1 border-t border-neutral-900">${photosButtonsHtml}</div>` : ""}
@@ -3378,7 +3463,8 @@
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
         const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
         const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
-        const dayCash = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+        const dayCashInfo = getDayCashNet(dayStr, daySessions, weekExpenses);
+
         const dayTherapistCommSum = daySessions.reduce((acc, s) => {
           const comms = getSessionCommissions(s);
           const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
@@ -3465,7 +3551,7 @@
           ? `<div class="flex items-center gap-2.5 flex-wrap justify-end">
                <div class="text-right">
                  <span class="text-xs font-bold text-white">Semana Dia: ${formatBRL(dayMassageSum)}</span>
-                 <span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din ${formatBRL(dayCash)}</span>
+                 <span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din líq ${formatBRL(dayCashInfo.netCash)}${dayCashInfo.dayVales > 0 ? ` (vale -${formatBRL(dayCashInfo.dayVales)})` : ""}</span>
                </div>
                ${addDayBtnHtml}
              </div>`
@@ -3473,6 +3559,10 @@
                <span class="text-xs font-bold text-white">${formatBRL(dayTherapistCommSum)}</span>
                ${addDayBtnHtml}
              </div>`;
+
+        const bodyHtml = isAdmin
+          ? buildAdminDayByTherapistHTML(daySessions, dayStr, isAllUnits, weekExpenses)
+          : `<div class="space-y-2">${itemsHtml}</div>`;
 
         return `
           <div class="glass-card rounded-2xl p-4 space-y-2.5">
@@ -3486,7 +3576,7 @@
               ${dayHeaderRight}
             </div>
             <div class="space-y-2">
-              ${itemsHtml}
+              ${bodyHtml}
             </div>
           </div>
         `;
@@ -3554,14 +3644,11 @@
       );
 
       const weekBrutoMassages = sumSessionsWithoutFee(weekSessions);
-      const weekLiquidTotal = sumSessionsLiquidWithoutFee(weekSessions);
-
       const totalCashGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const weekCashOutflows = getWeekCashOutflows(weekExpenses);
       const totalCashOnly = getCashNetAmount(weekSessions, weekExpenses);
       const totalCardNoFee = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C") + getSessionAmountForMethod(s, "D"), 0);
       const totalPixNoFee = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
-      const totalCardPixExtras = weekSessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
       const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
@@ -3604,21 +3691,15 @@
       let weekDepositedTotal = 0;
 
       const dailyDepositsHtml = weekDays.map(dayStr => {
-        const dayCashIn = weekSessions
-          .filter(s => s.date === dayStr)
-          .reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
-
-        const dayDrawerOut = weekExpenses
-          .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
-          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-        const dayExpectedDeposit = Math.max(0, dayCashIn - dayDrawerOut);
+        const daySessions = weekSessions.filter(s => s.date === dayStr);
+        const dayCashInfo = getDayCashNet(dayStr, daySessions, weekExpenses);
+        const dayExpectedDeposit = dayCashInfo.netCash;
         const dayDeposits = weekDeposits.filter(d => d.date === dayStr);
         const dayDepositedSum = dayDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
         const dayPending = dayExpectedDeposit - dayDepositedSum;
 
-        weekCashInTotal += dayCashIn;
-        weekDrawerOutTotal += dayDrawerOut;
+        weekCashInTotal += dayCashInfo.cashIn;
+        weekDrawerOutTotal += (dayCashInfo.dayVales + dayCashInfo.dayClinicExp);
         weekDepositedTotal += dayDepositedSum;
 
         let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-400">Sem espécie no dia</span>`;
@@ -3663,9 +3744,9 @@
                 ` : ""}
               </div>
             </div>
-            ${(dayCashIn > 0 || dayDrawerOut > 0) ? `
+            ${(dayCashInfo.cashIn > 0 || dayCashInfo.dayVales > 0 || dayCashInfo.dayClinicExp > 0) ? `
               <p class="text-[10px] text-neutral-400">
-                Espécie (A): ${formatBRL(dayCashIn)}${dayDrawerOut > 0 ? ` • Saídas gaveta (despesa/vale): -${formatBRL(dayDrawerOut)}` : ""}
+                Espécie (A): ${formatBRL(dayCashInfo.cashIn)}${dayCashInfo.dayVales > 0 ? ` • Vales do dia: -${formatBRL(dayCashInfo.dayVales)}` : ""}${dayCashInfo.dayClinicExp > 0 ? ` • Desp. dia: -${formatBRL(dayCashInfo.dayClinicExp)}` : ""}
               </p>
             ` : ""}
             ${receiptsListHtml}
