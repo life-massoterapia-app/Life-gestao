@@ -95,7 +95,7 @@
         <div>
           <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Perfil de Acesso</label>
           <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl px-3.5 py-3 text-sm">
-            <option value="therapist">Terapeuta (Lançamentos & Agenda)</option>
+            <option value="therapist">Terapeuta (Lançamentos)</option>
             <option value="manager">Gerência da Unidade (Caixa & Equipe)</option>
             <option value="owner">Diretoria / Dono (Visão Executiva da Rede)</option>
           </select>
@@ -243,23 +243,7 @@
       <div class="space-y-4" id="sessions-list"><p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p></div>
     </section>
 
-    <!-- ABA 2: AGENDA -->
-    <section id="tab-schedule" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold tracking-wide">Agenda & Controle de Salas</h2>
-          <p class="text-xs text-neutral-400">Evita conflitos de horário e sala</p>
-        </div>
-        <button onclick="openBookingModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">+ Agendar Cliente</button>
-      </div>
-      <div class="flex gap-2 items-center">
-        <input type="date" id="schedule-filter-date" onchange="renderBookings()" class="rounded-xl px-3 py-2 text-xs" />
-        <button onclick="setScheduleToday()" class="btn-secondary px-3 py-2 rounded-xl text-xs">Hoje</button>
-      </div>
-      <div id="bookings-list" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ABA 3: FECHAMENTO -->
+    <!-- ABA 2: FECHAMENTO -->
     <section id="tab-finance" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -313,7 +297,7 @@
       </div>
     </section>
 
-    <!-- ABA 4: TABELA & EQUIPE -->
+    <!-- ABA 3: TABELA & EQUIPE -->
     <section id="tab-messages" class="hidden space-y-4">
       <div>
         <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Equipe</h2>
@@ -358,10 +342,9 @@
 
   <!-- NAV INFERIOR -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-neutral-800 z-40">
-    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-3 py-2">
       <button onclick="switchTab('executive')" id="nav-executive" class="hidden flex-col items-center gap-1 py-1 text-white"><span class="text-base">❖</span><span class="text-[10px] font-medium">Painel Rede</span></button>
       <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white"><span class="text-base">✦</span><span class="text-[10px] font-medium">Atendimentos</span></button>
-      <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">◷</span><span class="text-[10px] font-medium">Agenda</span></button>
       <button onclick="switchTab('finance')" id="nav-finance" class="hidden flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">◈</span><span class="text-[10px] font-medium">Fechamento</span></button>
       <button onclick="switchTab('messages')" id="nav-messages" class="flex flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">☰</span><span class="text-[10px] font-medium">Tabela & Equipe</span></button>
     </div>
@@ -486,7 +469,7 @@
     const WEEKDAYS_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
     let currentUser = null, activeUnitFilter = "Botafogo", expandedMethodCode = null, expandedFinanceMethodCode = null;
-    let staffList = [], sessionsList = [], bookingsList = [], expensesList = [], depositsList = [];
+    let staffList = [], sessionsList = [], expensesList = [], depositsList = [];
     let lockedWeeksMap = {}, weekExemptionsMap = {}, weekPrizeOverridesMap = {}, personalGoalsMap = {};
     let pendingDepositReceiptBase64 = "";
     let appSettings = { pin: "1234", ownerPin: "9999", unitPins: {}, pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui)." };
@@ -708,11 +691,11 @@
       document.getElementById("btn-logout").classList.remove("hidden");
       document.getElementById("header-unit-badge").innerText = unit;
       document.getElementById("header-user-info").innerText = currentUser.name;
-      ["executive","schedule","finance"].forEach(t => { const el = document.getElementById("nav-"+t); if (el) { el.classList.toggle("hidden", role==="therapist"); el.classList.toggle("flex", role!=="therapist"); } });
+      ["executive","finance"].forEach(t => { const el = document.getElementById("nav-"+t); if (el) { el.classList.toggle("hidden", role==="therapist"); el.classList.toggle("flex", role!=="therapist"); } });
       switchTab("finance"); renderAll();
     };
     window.logout = () => location.reload();
-    window.switchTab = (t) => { ["executive","sessions","schedule","finance","messages"].forEach(x => document.getElementById("tab-"+x).classList.toggle("hidden", x!==t)); renderAll(); };
+    window.switchTab = (t) => { ["executive","sessions","finance","messages"].forEach(x => document.getElementById("tab-"+x).classList.toggle("hidden", x!==t)); renderAll(); };
     window.handleWeekChange = () => renderAll();
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
     window.openDepositModal = () => document.getElementById("deposit-modal").classList.remove("hidden");
