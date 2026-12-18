@@ -95,7 +95,7 @@
         <div>
           <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Perfil de Acesso</label>
           <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl px-3.5 py-3 text-sm">
-            <option value="therapist">Terapeuta (Lançamentos & Agenda)</option>
+            <option value="therapist">Terapeuta (Lançamentos)</option>
             <option value="manager">Gerência da Unidade (Caixa & Equipe)</option>
             <option value="owner">Diretoria / Dono (Visão Executiva da Rede)</option>
           </select>
@@ -243,23 +243,7 @@
       <div class="space-y-4" id="sessions-list"><p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p></div>
     </section>
 
-    <!-- ABA 2: AGENDA -->
-    <section id="tab-schedule" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold tracking-wide">Agenda & Controle de Salas</h2>
-          <p class="text-xs text-neutral-400">Evita conflitos de horário e sala</p>
-        </div>
-        <button onclick="openBookingModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">+ Agendar Cliente</button>
-      </div>
-      <div class="flex gap-2 items-center">
-        <input type="date" id="schedule-filter-date" onchange="renderBookings()" class="rounded-xl px-3 py-2 text-xs" />
-        <button onclick="setScheduleToday()" class="btn-secondary px-3 py-2 rounded-xl text-xs">Hoje</button>
-      </div>
-      <div id="bookings-list" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ABA 3: FECHAMENTO -->
+    <!-- ABA 2: FECHAMENTO -->
     <section id="tab-finance" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -313,7 +297,7 @@
       </div>
     </section>
 
-    <!-- ABA 4: TABELA & EQUIPE -->
+    <!-- ABA 3: TABELA & EQUIPE -->
     <section id="tab-messages" class="hidden space-y-4">
       <div>
         <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Equipe</h2>
@@ -356,18 +340,17 @@
     </section>
   </main>
 
-  <!-- NAV INFERIOR -->
+  <!-- NAV INFERIOR (SEM AGENDA) -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-neutral-800 z-40">
-    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-3 py-2">
       <button onclick="switchTab('executive')" id="nav-executive" class="hidden flex-col items-center gap-1 py-1 text-white"><span class="text-base">❖</span><span class="text-[10px] font-medium">Painel Rede</span></button>
       <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white"><span class="text-base">✦</span><span class="text-[10px] font-medium">Atendimentos</span></button>
-      <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">◷</span><span class="text-[10px] font-medium">Agenda</span></button>
       <button onclick="switchTab('finance')" id="nav-finance" class="hidden flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">◈</span><span class="text-[10px] font-medium">Fechamento</span></button>
       <button onclick="switchTab('messages')" id="nav-messages" class="flex flex-col items-center gap-1 py-1 text-neutral-500"><span class="text-base">☰</span><span class="text-[10px] font-medium">Tabela & Equipe</span></button>
     </div>
   </nav>
 
-  <!-- MODAIS (mantidos idênticos ao fluxo do app) -->
+  <!-- MODAIS -->
   <div id="session-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
     <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
@@ -468,7 +451,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAJdVuqRiceCzdKtrZg6o29AK0mRvpt5PA",
@@ -482,13 +465,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const ALL_UNITS = ["Botafogo", "Barra Américas", "Jardim Oceânico", "Centro Carioca", "Castelo", "Copacabana", "Ipanema", "Niterói", "Recreio", "Tijuca"];
-    const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
     const WEEKDAYS_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
-    let currentUser = null, activeUnitFilter = "Botafogo", expandedMethodCode = null, expandedFinanceMethodCode = null;
-    let staffList = [], sessionsList = [], bookingsList = [], expensesList = [], depositsList = [];
-    let lockedWeeksMap = {}, weekExemptionsMap = {}, weekPrizeOverridesMap = {}, personalGoalsMap = {};
-    let pendingDepositReceiptBase64 = "";
+    let currentUser = null, activeUnitFilter = "Botafogo";
+    let staffList = [], sessionsList = [], expensesList = [], depositsList = [];
+    let weekExemptionsMap = {}, weekPrizeOverridesMap = {};
     let appSettings = { pin: "1234", ownerPin: "9999", unitPins: {}, pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui)." };
 
     const escapeHtml = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -496,13 +477,7 @@
     const isAdminRole = (r) => r === "manager" || r === "owner";
     const isCashPayment = (c) => c === "A";
 
-    function getTodayStr() {
-      const n = new Date();
-      return new Date(n - n.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-    }
-    function toLocalDateStr(d) {
-      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-    }
+    function toLocalDateStr(d) { return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split("T")[0]; }
     function getWeekBoundsForDate(baseDate) {
       const ref = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 12, 0, 0);
       const day = ref.getDay();
@@ -519,17 +494,6 @@
       }
       const t = new Date(); t.setDate(t.getDate() + Number(mode || 0) * 7);
       return getWeekBoundsForDate(t);
-    }
-    function getWeekDaysList(startStr) {
-      const [y,m,d] = startStr.split("-").map(Number);
-      const out = [];
-      for (let i=0;i<7;i++) { const dt = new Date(y,m-1,d+i,12,0,0); if (dt.getDay()!==0) out.push(toLocalDateStr(dt)); }
-      return out;
-    }
-    function formatFullDayCardTitle(s) {
-      const [y,m,d] = s.split("-").map(Number);
-      const dt = new Date(y,m-1,d,12,0,0);
-      return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}`;
     }
 
     function getSessionTipValue(s) {
@@ -560,13 +524,6 @@
     }
     function getClinicExpensesTotal(exp) { return (exp || []).filter(e => e.type === "casa" || e.type === "reembolso").reduce((a,e) => a + Number(e.amount||0), 0); }
     function getClinicTherapistDeductionsTotal(exp) { return (exp || []).filter(e => e.type === "desconto_clinica").reduce((a,e) => a + Number(e.amount||0), 0); }
-    function getWeekCashOutflows(exp) { return (exp || []).filter(e => e.type === "casa" || e.type === "vale").reduce((a,e) => a + Number(e.amount||0), 0); }
-    function getDayCashNet(dayStr, daySessions, weekExpenses) {
-      const cashIn = (daySessions || []).reduce((a,s) => a + getSessionAmountForMethod(s,"A"), 0);
-      const dayVales = (weekExpenses || []).filter(e => e.date === dayStr && e.type === "vale").reduce((a,e) => a + Number(e.amount||0), 0);
-      const dayClinicExp = (weekExpenses || []).filter(e => e.date === dayStr && (e.type === "casa" || e.type === "reembolso")).reduce((a,e) => a + Number(e.amount||0), 0);
-      return { cashIn, dayVales, dayClinicExp, netCash: Math.max(0, cashIn - dayVales - dayClinicExp) };
-    }
     function calculateWeeklyPrize(total) {
       const a = Number(total || 0);
       if (a < 7000) return 0;
@@ -607,8 +564,6 @@
       const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
       const therapistDeductionsToClinic = getClinicTherapistDeductionsTotal(weekExpenses);
       const totalValesWeek = weekExpenses.filter(e => e.type === "vale").reduce((a,e) => a + Number(e.amount||0), 0);
-
-      // Dinheiro líquido real após vales e despesas da clínica
       const cashNetAfterAll = Math.max(0, totalCashGross - totalValesWeek - clinicExpensesTotal);
 
       const unitStaff = isAllUnits ? staffList : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
@@ -708,11 +663,11 @@
       document.getElementById("btn-logout").classList.remove("hidden");
       document.getElementById("header-unit-badge").innerText = unit;
       document.getElementById("header-user-info").innerText = currentUser.name;
-      ["executive","schedule","finance"].forEach(t => { const el = document.getElementById("nav-"+t); if (el) { el.classList.toggle("hidden", role==="therapist"); el.classList.toggle("flex", role!=="therapist"); } });
+      ["executive","finance"].forEach(t => { const el = document.getElementById("nav-"+t); if (el) { el.classList.toggle("hidden", role==="therapist"); el.classList.toggle("flex", role!=="therapist"); } });
       switchTab("finance"); renderAll();
     };
     window.logout = () => location.reload();
-    window.switchTab = (t) => { ["executive","sessions","schedule","finance","messages"].forEach(x => document.getElementById("tab-"+x).classList.toggle("hidden", x!==t)); renderAll(); };
+    window.switchTab = (t) => { ["executive","sessions","finance","messages"].forEach(x => document.getElementById("tab-"+x).classList.toggle("hidden", x!==t)); renderAll(); };
     window.handleWeekChange = () => renderAll();
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
     window.openDepositModal = () => document.getElementById("deposit-modal").classList.remove("hidden");
