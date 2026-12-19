@@ -1161,10 +1161,6 @@
       return list.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
     }
 
-    function sumSessionsLiquidWithoutFee(list) {
-      return list.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
-    }
-
     function getClinicExpensesTotal(weekExpenses) {
       return (weekExpenses || [])
         .filter(e => e.type === "casa" || e.type === "reembolso")
@@ -1175,6 +1171,23 @@
       return (weekExpenses || [])
         .filter(e => e.type === "desconto_clinica")
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getTherapistDeductionForRange(unitName, therapistName, startStr, endStr) {
+      return expensesList
+        .filter(e =>
+          e.type === "desconto_clinica" &&
+          e.therapist === therapistName &&
+          (!unitName || e.unit === unitName) &&
+          e.date >= startStr &&
+          e.date <= endStr
+        )
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    // Base líquida da semana (com desconto da clínica): bruto - descontoClinica
+    function getValorLiquidoSemana(grossAmount, deductionAmount) {
+      return Math.max(0, Number(grossAmount || 0) - Number(deductionAmount || 0));
     }
 
     function getWeekCashOutflows(weekExpenses) {
@@ -2889,8 +2902,13 @@
         return acc;
       }, 0);
 
-      const curEarnings = sumMyEarnings(myMonthSessions);
-      const prevEarnings = sumMyEarnings(myPrevMonthSessions);
+      const curGrossEarnings = sumMyEarnings(myMonthSessions);
+      const curDeductionsMonth = getTherapistDeductionForRange(currentUser.unit, currentUser.name, monthBounds.startStr, monthBounds.endStr);
+      const curEarnings = getValorLiquidoSemana(curGrossEarnings, curDeductionsMonth);
+
+      const prevGrossEarnings = sumMyEarnings(myPrevMonthSessions);
+      const prevDeductionsMonth = getTherapistDeductionForRange(currentUser.unit, currentUser.name, monthBounds.prevStartStr, monthBounds.prevEndStr);
+      const prevEarnings = getValorLiquidoSemana(prevGrossEarnings, prevDeductionsMonth);
 
       const diffCount = curCount - prevCount;
       const diffCountBadge = prevCount > 0
@@ -2903,22 +2921,30 @@
         : `<span class="text-[10px] text-neutral-400">Mês ant.: ${formatBRL(prevEarnings)}</span>`;
 
       const monthWeeks = getMonthWeeksList(monthBounds.startStr, monthBounds.endStr);
-      const maxWeekCount = Math.max(1, ...monthWeeks.map(mw =>
-        myMonthSessions.filter(s => s.date >= mw.startStr && s.date <= mw.endStr).length
-      ));
-
-      const weeksBreakdownHtml = monthWeeks.map(mw => {
+      const weekNetAmounts = monthWeeks.map(mw => {
         const wSess = myMonthSessions.filter(s => s.date >= mw.startStr && s.date <= mw.endStr);
-        const wCount = wSess.length;
-        const wEarn = sumMyEarnings(wSess);
-        const barPct = wCount > 0 ? Math.max(10, Math.round((wCount / maxWeekCount) * 100)) : 0;
+        const wGross = sumMyEarnings(wSess);
+        const wDeduction = getTherapistDeductionForRange(currentUser.unit, currentUser.name, mw.startStr, mw.endStr);
+        return {
+          count: wSess.length,
+          gross: wGross,
+          deduction: wDeduction,
+          net: getValorLiquidoSemana(wGross, wDeduction)
+        };
+      });
+      const maxWeekNet = Math.max(1, ...weekNetAmounts.map(w => w.net));
+
+      const weeksBreakdownHtml = monthWeeks.map((mw, idx) => {
+        const wData = weekNetAmounts[idx];
+        const barPct = wData.net > 0 ? Math.max(10, Math.round((wData.net / maxWeekNet) * 100)) : 0;
         const isSelectedWeek = mw.startStr === week.startStr;
+        const descNote = wData.deduction > 0 ? ` • desc. clínica ${formatBRL(wData.deduction)}` : "";
 
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px]">
               <span class="${isSelectedWeek ? 'text-white font-semibold' : 'text-neutral-300'}">${escapeHtml(mw.label)} ${isSelectedWeek ? '• Atual' : ''}</span>
-              <span class="text-neutral-200 font-medium">${wCount} ${wCount === 1 ? "cliente" : "clientes"} • ${formatBRL(wEarn)}</span>
+              <span class="text-neutral-200 font-medium">${wData.count} ${wData.count === 1 ? "cliente" : "clientes"} • ${formatBRL(wData.net)}${descNote}</span>
             </div>
             <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
               <div class="${isSelectedWeek ? 'bg-white' : 'bg-neutral-500'} h-1.5 rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
@@ -2945,14 +2971,15 @@
               <div class="mt-0.5">${diffCountBadge}</div>
             </div>
             <div class="bg-black border border-neutral-800 rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Comissão + Caixinha (Mês)</p>
+              <p class="text-[10px] uppercase text-neutral-400">Acumulado Líquido (Mês)</p>
               <p class="text-lg font-bold text-white mt-0.5">${formatBRL(curEarnings)}</p>
               <div class="mt-0.5">${diffEarnBadge}</div>
+              ${curDeductionsMonth > 0 ? `<p class="text-[10px] text-neutral-500 mt-0.5">Bruto ${formatBRL(curGrossEarnings)} • Desc. ${formatBRL(curDeductionsMonth)}</p>` : ""}
             </div>
           </div>
 
           <div class="bg-black/70 border border-neutral-800 rounded-xl p-3 space-y-2">
-            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Ritmo por Semana em ${escapeHtml(monthBounds.currentLabel.split(" ")[0])}</p>
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Ritmo por Semana (Base Líquida)</p>
             ${weeksBreakdownHtml}
           </div>
         </div>
@@ -3060,7 +3087,8 @@
         const isExempt = isStaffExemptForWeek(staffObj, week.startStr);
         const remaining = Math.max(0, 8 - myCount);
         const penalty = (!isExempt && myCount > 0 && remaining > 0) ? 110 : 0;
-        const netToReceive = Math.max(0, grossComm + myReembolsos - penalty - myVales - myDeductions);
+        const valorLiquidoSemana = getValorLiquidoSemana(grossComm, myDeductions);
+        const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales);
 
         const metaStatusText = myCount === 0
           ? "Sem atendimentos na semana"
@@ -3071,10 +3099,17 @@
         const progressPct = isExempt ? 100 : Math.min(100, Math.round((myCount / 8) * 100));
 
         const subNotes = [];
-        if (myReembolsos > 0) subNotes.push(`+${formatBRL(myReembolsos)} reembolso`);
-        if (penalty > 0) subNotes.push(`-R$ 110 meta`);
-        if (myVales > 0) subNotes.push(`-${formatBRL(myVales)} vales`);
-        if (myDeductions > 0) subNotes.push(`-${formatBRL(myDeductions)} desc. clínica`);
+        if (myDeductions > 0) subNotes.push(`Desc. clínica ${formatBRL(myDeductions)}`);
+        if (myVales > 0) subNotes.push(`Vales ${formatBRL(myVales)}`);
+        if (penalty > 0) subNotes.push(`Meta -R$ 110`);
+        if (myReembolsos > 0) subNotes.push(`Reembolso +${formatBRL(myReembolsos)}`);
+        const hasReceivableDifference = (
+          Math.abs(grossComm - netToReceive) >= 0.01 ||
+          myDeductions > 0 ||
+          myVales > 0 ||
+          myReembolsos > 0 ||
+          penalty > 0
+        );
 
         const targetUnitForGoal = currentUser.unit || "Botafogo";
         const personalGoalTarget = getPersonalGoalTarget(targetUnitForGoal, week.startStr, currentUser.name);
@@ -3082,7 +3117,7 @@
         const isTypingGoal = activeInput && document.activeElement === activeInput;
 
         const clinicGoalHit = !isExempt && myCount >= 8;
-        const personalGoalHit = personalGoalTarget > 0 && grossComm >= personalGoalTarget;
+        const personalGoalHit = personalGoalTarget > 0 && valorLiquidoSemana >= personalGoalTarget;
         if (clinicGoalHit) {
           const k = `clinic_${targetUnitForGoal}_${week.startStr}_${currentUser.name}`;
           if (!fireworksShownKeys.has(k)) { fireworksShownKeys.add(k); launchFireworks(); }
@@ -3094,10 +3129,10 @@
 
         let goalWidgetHtml = "";
         if (personalGoalTarget > 0) {
-          const goalPctRaw = Math.round((grossComm / personalGoalTarget) * 100);
+          const goalPctRaw = Math.round((valorLiquidoSemana / personalGoalTarget) * 100);
           const goalBarPct = Math.max(0, Math.min(100, goalPctRaw));
-          const goalRemaining = Math.max(0, personalGoalTarget - grossComm);
-          const goalReached = grossComm >= personalGoalTarget;
+          const goalRemaining = Math.max(0, personalGoalTarget - valorLiquidoSemana);
+          const goalReached = valorLiquidoSemana >= personalGoalTarget;
 
           goalWidgetHtml = `
             <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2">
@@ -3106,7 +3141,7 @@
                   <p class="text-[10px] uppercase tracking-wider text-neutral-400">Minha Meta da Semana</p>
                   <p class="text-xs font-semibold text-white mt-0.5">
                     ${goalReached
-                      ? `Meta de ${formatBRL(personalGoalTarget)} batida! ✓ (${formatBRL(grossComm)} acumulados)`
+                      ? `Meta de ${formatBRL(personalGoalTarget)} batida! ✓ (${formatBRL(valorLiquidoSemana)} líquidos)`
                       : `Faltam <strong class="text-white">${formatBRL(goalRemaining)}</strong> para chegar a <strong class="text-white">${formatBRL(personalGoalTarget)}</strong>`}
                   </p>
                 </div>
@@ -3128,7 +3163,7 @@
                 <div class="${goalReached ? 'bg-emerald-400' : 'bg-white'} h-2.5 rounded-full transition-all duration-300" style="width: ${goalBarPct}%"></div>
               </div>
               <p class="text-[10px] text-neutral-400">
-                Acumulado na meta: <strong class="text-neutral-200">${formatBRL(grossComm)}</strong> (comissão das massagens + caixinhas)
+                Base líquida da semana: <strong class="text-neutral-200">${formatBRL(valorLiquidoSemana)}</strong>${myDeductions > 0 ? ` (Bruto ${formatBRL(grossComm)} − Desc. clínica ${formatBRL(myDeductions)})` : ""}
               </p>
             </div>
           `;
@@ -3171,11 +3206,9 @@
                 <p class="text-[11px] ${remaining === 0 || isExempt ? 'text-emerald-400' : 'text-neutral-300'} mt-0.5 font-medium">${metaStatusText}</p>
               </div>
               <div class="bg-black border border-neutral-800 rounded-xl p-3">
-                <p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber (Líquido)</p>
+                <p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber</p>
                 <p class="text-xl font-bold text-white mt-0.5">${formatBRL(netToReceive)}</p>
-                <p class="text-[11px] text-neutral-400 mt-0.5">
-                  ${subNotes.length ? `Bruto ${formatBRL(grossComm)} (${subNotes.join(", ")})` : `Comissão + Caixinhas ✓`}
-                </p>
+                ${hasReceivableDifference ? `<p class="text-[10px] text-neutral-500 mt-0.5">Bruto ${formatBRL(grossComm)}${subNotes.length ? ` • ${subNotes.join(" • ")}` : ""}</p>` : ""}
               </div>
             </div>
             ${!isExempt ? `
