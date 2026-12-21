@@ -498,23 +498,24 @@
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-neutral-400 mb-1">Data</label>
+            <label class="block text-neutral-400 mb-1">Data *</label>
             <input type="date" id="sess-date" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
-            <label class="block text-neutral-400 mb-1">Horário</label>
+            <label class="block text-neutral-400 mb-1">Horário *</label>
             <input type="time" id="sess-time" class="w-full rounded-xl px-3 py-2.5" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-neutral-400 mb-1">Terapeuta</label>
+            <label class="block text-neutral-400 mb-1">Terapeuta *</label>
             <select id="sess-therapist" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select>
           </div>
           <div>
-            <label class="block text-neutral-400 mb-1">Sala</label>
+            <label class="block text-neutral-400 mb-1">Sala *</label>
             <select id="sess-room" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Selecione...</option>
               <option value="Sala 1">Sala 1</option>
               <option value="Sala 2">Sala 2</option>
               <option value="Sala 3">Sala 3</option>
@@ -526,8 +527,9 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Tipo de Massagem (Dinheiro / Cartão-Pix +R$ 30)</label>
+          <label class="block text-neutral-400 mb-1">Tipo de Massagem * (Dinheiro / Cartão-Pix +R$ 30)</label>
           <select id="sess-service" onchange="handleServiceChange()" class="w-full rounded-xl px-3 py-2.5">
+            <option value="" data-price="" data-mode="individual">Selecione a massagem...</option>
             <optgroup label="MASSAGENS INDIVIDUAIS (50%)">
               <option value="Relaxante" data-price="220" data-mode="individual">Relaxante — R$ 220 Dinheiro / R$ 250 Cartão-Pix</option>
               <option value="Tântrica + Relaxante" data-price="260" data-mode="individual">Tântrica + Relaxante — R$ 260 Dinheiro / R$ 290 Cartão-Pix</option>
@@ -555,17 +557,29 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-neutral-400 mb-1">Valor da Massagem (Dinheiro) (R$)</label>
-            <input type="number" id="sess-base-price" value="220" min="0" step="0.01" placeholder="220" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <label class="block text-neutral-400 mb-1">Valor Base Comissão (R$) *</label>
+            <input type="number" id="sess-base-price" value="" min="0" step="0.01" placeholder="Ex: 220" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div id="single-payment-box">
-            <label class="block text-neutral-400 mb-1">Pagamento da Massagem</label>
-            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+            <label class="block text-neutral-400 mb-1">Pagamento da Massagem *</label>
+            <select id="sess-payment" onchange="handlePaymentFeeSync(); updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Selecione...</option>
               <option value="A">A — Dinheiro</option>
               <option value="C">C — Crédito (+R$ 30)</option>
               <option value="D">D — Débito (+R$ 30)</option>
               <option value="P">P — Pix (+R$ 30)</option>
             </select>
+          </div>
+        </div>
+
+        <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="sess-fee-charged" onchange="updateSessionPreview()" />
+            <span class="text-neutral-200 font-medium">Taxa de R$ 30 cobrada no Cartão / Pix</span>
+          </label>
+          <div>
+            <label class="block text-neutral-400 mb-1">Ajuste na contagem Cartão/Pix (R$ — ex: -30 para anotar 190)</label>
+            <input type="number" id="sess-card-adjustment" step="0.01" placeholder="0 (opcional)" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2" />
           </div>
         </div>
 
@@ -610,8 +624,8 @@
 
         <div id="single-tip-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
-            <input type="number" id="sess-tip" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$) *</label>
+            <input type="number" id="sess-tip" value="" min="0" step="0.01" placeholder="0 se não houve" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Pagamento da Caixinha</label>
@@ -629,11 +643,11 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
-              <input type="number" id="sess-tip1" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+              <input type="number" id="sess-tip1" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
             </div>
             <div>
               <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
-              <input type="number" id="sess-tip2" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+              <input type="number" id="sess-tip2" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
             </div>
           </div>
           <div>
@@ -649,7 +663,7 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Foto do Comprovante da Massagem (Pix / Maquininha / Recibo)</label>
+          <label class="block text-neutral-400 mb-1">Foto do Comprovante da Massagem (obrigatória p/ Cartão/Pix)</label>
           <input type="file" id="sess-receipt-input" accept="image/*" capture="environment" onchange="handleSessionReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
           <div id="sess-receipt-preview-box" class="hidden mt-2 relative">
             <img id="sess-receipt-preview" src="" alt="Comprovante da massagem" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
@@ -664,16 +678,16 @@
 
         <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-1 text-[11px]">
           <div class="flex justify-between">
-            <span class="text-neutral-400">Valor da Massagem:</span>
-            <span class="font-bold text-white" id="preview-base">R$ 220,00</span>
+            <span class="text-neutral-400">Base Comissão Massagem:</span>
+            <span class="font-bold text-white" id="preview-base">R$ 0,00</span>
           </div>
           <div class="flex justify-between" id="preview-tip-row">
             <span class="text-neutral-400">Total Cobrado do Cliente:</span>
-            <span class="font-bold text-white" id="preview-total-charged">R$ 220,00</span>
+            <span class="font-bold text-white" id="preview-total-charged">R$ 0,00</span>
           </div>
           <div class="flex justify-between border-t border-neutral-800 pt-1 gap-2">
             <span class="text-neutral-300 font-medium">Repasse Terapeuta (+ Caixinha):</span>
-            <span class="font-bold text-white text-right" id="preview-commission">R$ 110,00</span>
+            <span class="font-bold text-white text-right" id="preview-commission">R$ 0,00</span>
           </div>
         </div>
 
@@ -697,7 +711,7 @@
             <option value="casa">Despesa da Clínica (Desconta do total da clínica)</option>
             <option value="reembolso">Compra p/ Clínica Paga do Bolso (Despesa + Reembolsar no Fechamento)</option>
             <option value="vale">Vale / Adiantamento de Terapeuta (Descontar no Fechamento)</option>
-            <option value="desconto_clinica">Desconto da Terapeuta p/ Clínica (Ex: taxa esquecida — não é vale)</option>
+            <option value="desconto_clinica">Desconto Manual da Terapeuta (Não soma p/ clínica)</option>
           </select>
         </div>
 
@@ -1089,13 +1103,15 @@
       return codeOrSession || "A";
     }
 
-    function computeSessionAmounts(basePrice, paymentConfig, mode, partner, tipInput, tip1Input, tip2Input) {
+    function computeSessionAmounts(basePrice, paymentConfig, mode, partner, tipInput, tip1Input, tip2Input, cardAdjustmentInput = 0) {
       const base = Math.max(0, Number(basePrice || 0));
       const hasPartner = Boolean(mode === "4maos" && partner);
       const parts = Array.isArray(paymentConfig?.parts) ? paymentConfig.parts : [];
       const primaryMethod = paymentConfig?.payment || parts[0]?.method || "A";
       const hasNonCash = parts.length > 0 ? hasNonCashMassagePart(parts, primaryMethod) : !isCashPayment(primaryMethod);
-      const cardFee = hasNonCash ? 30 : 0;
+      const feeCharged = Boolean(paymentConfig?.feeCharged);
+      const cardFee = (hasNonCash && feeCharged) ? 30 : 0;
+      const cardAdjustment = Number(cardAdjustmentInput || 0);
       const serviceAmount = base + cardFee;
 
       let tip1 = 0, tip2 = 0, tip = 0, comm1 = 0, comm2 = 0, houseShare = 0;
@@ -1116,8 +1132,8 @@
       }
 
       return {
-        basePrice: base, cardFee, serviceAmount, tip, tip1, tip2,
-        totalCharged: serviceAmount + tip, comm1, comm2, houseShare
+        basePrice: base, cardFee, cardAdjustment, serviceAmount, tip, tip1, tip2,
+        totalCharged: Math.max(0, serviceAmount + tip + cardAdjustment), comm1, comm2, houseShare
       };
     }
 
@@ -1155,6 +1171,10 @@
       return hasNonCashMassagePart(s.paymentParts, s.payment) ? 30 : 0;
     }
 
+    function getSessionCardAdjustment(s) {
+      return Number(s.cardAdjustment || 0);
+    }
+
     function getSessionMassageValue(s) {
       const explicitBase = Number(s.basePrice);
       if (!Number.isNaN(explicitBase) && explicitBase > 0) return explicitBase;
@@ -1171,6 +1191,12 @@
         return acc + Number(p.amount || 0);
       }, 0);
 
+      const adj = getSessionCardAdjustment(s);
+      if (adj !== 0 && code !== "A") {
+        const nonCashPart = parts.find(p => p.method === code);
+        if (nonCashPart) total = Math.max(0, total + adj);
+      }
+
       const tipVal = getSessionTipValue(s);
       if (tipVal > 0 && getSessionTipPayment(s) === code) total += tipVal;
       return total;
@@ -1184,19 +1210,15 @@
     }
 
     function getSessionValueWithoutFee(s) {
-      return getSessionMassageValue(s) + getSessionTipValue(s);
+      return Math.max(0, getSessionMassageValue(s) + getSessionTipValue(s) + getSessionCardAdjustment(s));
     }
 
     function sumSessionsWithoutFee(list) {
-      return list.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+      return list.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s)), 0);
     }
 
     function getClinicExpensesTotal(weekExpenses) {
       return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
-    }
-
-    function getClinicTherapistDeductionsTotal(weekExpenses) {
-      return (weekExpenses || []).filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
     function getValorLiquidoSemana(grossAmount, deductionAmount) {
@@ -1235,8 +1257,7 @@
 
     function computeUnitCycleNetBalance(unitName, weekStartStr, uSessions, uExpenses) {
       const clinicExp = getClinicExpensesTotal(uExpenses);
-      const deductionsToClinic = getClinicTherapistDeductionsTotal(uExpenses);
-      if (!uSessions || uSessions.length === 0) return deductionsToClinic - clinicExp;
+      if (!uSessions || uSessions.length === 0) return -clinicExp;
 
       const rules = getWeekRules(unitName, weekStartStr);
       const uBruto = sumSessionsWithoutFee(uSessions);
@@ -1251,12 +1272,9 @@
       const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
       const managerFee = uStaff.some(m => m.type === "gerente_isenta") ? (200 + prize) : 0;
-      return uHouse + uPenalties + deductionsToClinic - managerFee - clinicExp;
+      return uHouse + uPenalties - managerFee - clinicExp;
     }
 
-    /**
-     * Verifica se a clínica bateu a meta do ciclo antes de autorizar fogos de artifício.
-     */
     function hasClinicHitGoal(unitName, weekStartStr, weekSessions, rules) {
       const clinicBruto = sumSessionsWithoutFee(weekSessions);
       const mgrGoal = Number(rules.managerGoal || 0);
@@ -1443,7 +1461,7 @@
       let totalClients = 0, totalMassagesAmount = 0;
       sessions.forEach(s => {
         const key = s.service || "Outros";
-        const massageVal = getSessionMassageValue(s);
+        const massageVal = Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s));
         if (!map[key]) map[key] = { count: 0, sum: 0 };
         map[key].count += 1; map[key].sum += massageVal;
         totalClients += 1; totalMassagesAmount += massageVal;
@@ -1532,7 +1550,7 @@
         const details = [`${count} ${count === 1 ? "atendimento" : "atendimentos"}`];
         if (tipsMember > 0) details.push(`inclui ${formatBRL(tipsMember)} de caixinha`);
         if (valesSum > 0) details.push(`desc. ${formatBRL(valesSum)} de vale`);
-        if (deductionsSum > 0) details.push(`desc. ${formatBRL(deductionsSum)} p/ clínica`);
+        if (deductionsSum > 0) details.push(`desc. ${formatBRL(deductionsSum)} manual`);
         if (reembolsoSum > 0) details.push(`+${formatBRL(reembolsoSum)} reembolso`);
         if (penalty > 0) details.push(`-${formatBRL(penalty)} meta`);
         if (managerExtra > 0) details.push(`+${formatBRL(managerExtra)} gerência/prêmio`);
@@ -1806,7 +1824,7 @@
       const listToUse = unitStaff.length ? unitStaff : staffList;
       const optionsHtml = listToUse.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
       document.getElementById("login-therapist-name").innerHTML = optionsHtml;
-      document.getElementById("sess-therapist").innerHTML = optionsHtml;
+      document.getElementById("sess-therapist").innerHTML = `<option value="">Selecione...</option>` + optionsHtml;
       document.getElementById("sess-partner").innerHTML = `<option value="">Apenas 1 terapeuta (Voyeur)</option>` + optionsHtml;
       document.getElementById("exp-therapist").innerHTML = optionsHtml;
 
@@ -1940,20 +1958,33 @@
       updateSessionPreview();
     };
 
+    window.handlePaymentFeeSync = () => {
+      const method = document.getElementById("sess-payment").value;
+      const feeCheckbox = document.getElementById("sess-fee-charged");
+      if (!method || isCashPayment(method)) feeCheckbox.checked = false;
+      else feeCheckbox.checked = true;
+    };
+
     function getModalPaymentConfig() {
       const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
       const splitEnabled = document.getElementById("sess-split-enabled").checked;
+      const feeCheckbox = document.getElementById("sess-fee-charged").checked;
+
       if (!splitEnabled) {
         const method = document.getElementById("sess-payment").value;
-        const cardFee = isCashPayment(method) ? 0 : 30;
-        return { splitEnabled: false, payment: method, parts: [], cardFee, partsSum: base, isValid: true };
+        const hasNonCash = method && !isCashPayment(method);
+        const feeCharged = Boolean(hasNonCash && feeCheckbox);
+        const cardFee = feeCharged ? 30 : 0;
+        return { splitEnabled: false, payment: method, parts: [], feeCharged, cardFee, partsSum: base, isValid: Boolean(method) };
       }
       const m1 = document.getElementById("sess-pay1-method").value;
       const a1 = Math.max(0, Number(document.getElementById("sess-pay1-amount").value || 0));
       const m2 = document.getElementById("sess-pay2-method").value;
       const a2 = Math.max(0, Number(document.getElementById("sess-pay2-amount").value || 0));
       const parts = [{ method: m1, amount: a1 }, { method: m2, amount: a2 }].filter(p => p.amount > 0);
-      const cardFee = hasNonCashMassagePart(parts, m1) ? 30 : 0;
+      const hasNonCash = hasNonCashMassagePart(parts, m1);
+      const feeCharged = Boolean(hasNonCash && feeCheckbox);
+      const cardFee = feeCharged ? 30 : 0;
       const partsSum = parts.reduce((acc, p) => acc + p.amount, 0);
       const matchesBase = Math.abs(partsSum - base) < 0.01;
       const matchesCharged = cardFee > 0 && Math.abs(partsSum - (base + cardFee)) < 0.01;
@@ -1961,6 +1992,7 @@
         splitEnabled: true,
         payment: parts[0]?.method || m1,
         parts,
+        feeCharged,
         cardFee,
         partsSum,
         isValid: parts.length >= 2 && (matchesBase || matchesCharged)
@@ -2061,15 +2093,18 @@
       document.getElementById("session-modal-title").innerText = "Registar Atendimento";
       document.getElementById("btn-save-session").innerText = "Confirmar Lançamento";
       const therapistSelect = document.getElementById("sess-therapist");
-      document.getElementById("sess-date").value = prefill?.date || getTodayStr();
-      document.getElementById("sess-time").value = prefill?.time || new Date().toTimeString().slice(0, 5);
+      document.getElementById("sess-date").value = prefill?.date || "";
+      document.getElementById("sess-time").value = prefill?.time || "";
       if (currentUser.role === "therapist") { therapistSelect.value = currentUser.name; therapistSelect.disabled = true; }
-      else { therapistSelect.disabled = false; if (prefill?.therapist) therapistSelect.value = prefill.therapist; }
+      else { therapistSelect.disabled = false; therapistSelect.value = prefill?.therapist || ""; }
 
-      document.getElementById("sess-room").value = prefill?.room || "Sala 1";
+      document.getElementById("sess-room").value = prefill?.room || "";
       document.getElementById("sess-service").selectedIndex = 0;
       document.getElementById("sess-partner").value = "";
-      document.getElementById("sess-payment").value = "A";
+      document.getElementById("sess-base-price").value = "";
+      document.getElementById("sess-payment").value = "";
+      document.getElementById("sess-fee-charged").checked = false;
+      document.getElementById("sess-card-adjustment").value = "";
       document.getElementById("sess-split-enabled").checked = false;
       document.getElementById("sess-pay1-method").value = "D";
       document.getElementById("sess-pay2-method").value = "A";
@@ -2079,12 +2114,13 @@
       document.getElementById("split-payment-box").classList.add("hidden");
       document.getElementById("sess-tip-payment").value = "";
       document.getElementById("sess-tip-payment-dual").value = "";
-      document.getElementById("sess-tip").value = "0";
-      document.getElementById("sess-tip1").value = "0";
-      document.getElementById("sess-tip2").value = "0";
+      document.getElementById("sess-tip").value = "";
+      document.getElementById("sess-tip1").value = "";
+      document.getElementById("sess-tip2").value = "";
       document.getElementById("sess-client").value = prefill?.client || "";
       clearSessionReceiptPhoto();
-      handleServiceChange();
+      document.getElementById("four-hands-partner-box").classList.add("hidden");
+      updateSessionPreview();
       document.getElementById("session-modal").classList.remove("hidden");
     };
 
@@ -2115,6 +2151,8 @@
       document.getElementById("single-payment-box").classList.toggle("hidden", isSplit);
       document.getElementById("split-payment-box").classList.toggle("hidden", !isSplit);
       document.getElementById("sess-payment").value = s.payment || "A";
+      document.getElementById("sess-fee-charged").checked = getSessionCardFee(s) > 0;
+      document.getElementById("sess-card-adjustment").value = s.cardAdjustment || "";
       document.getElementById("sess-pay1-method").value = parts[0]?.method || "D";
       document.getElementById("sess-pay1-amount").value = parts[0]?.amount ?? "";
       document.getElementById("sess-pay2-method").value = parts[1]?.method || "A";
@@ -2123,9 +2161,9 @@
       const tipPayVal = (s.tipPayment && s.tipPayment !== s.payment) ? s.tipPayment : "";
       document.getElementById("sess-tip-payment").value = tipPayVal;
       document.getElementById("sess-tip-payment-dual").value = tipPayVal;
-      document.getElementById("sess-tip").value = s.tip ?? 0;
-      document.getElementById("sess-tip1").value = s.tip1 ?? s.tip ?? 0;
-      document.getElementById("sess-tip2").value = s.tip2 ?? 0;
+      document.getElementById("sess-tip").value = s.tip ?? "";
+      document.getElementById("sess-tip1").value = s.tip1 ?? s.tip ?? "";
+      document.getElementById("sess-tip2").value = s.tip2 ?? "";
       document.getElementById("sess-client").value = s.client || "";
 
       pendingSessionReceiptBase64 = s.receiptUrl || "";
@@ -2167,7 +2205,7 @@
       const label = document.getElementById("exp-person-label");
       box.classList.toggle("hidden", type === "casa");
       if (type === "reembolso") label.innerText = "Quem Pagou do Próprio Bolso (Para Reembolsar)?";
-      else if (type === "desconto_clinica") label.innerText = "De Qual Terapeuta Descontar (Fica p/ Clínica)?";
+      else if (type === "desconto_clinica") label.innerText = "De Qual Terapeuta Descontar (Manual, não soma p/ clínica)?";
       else if (type === "vale") label.innerText = "Qual Terapeuta Pegou o Vale (Para Descontar)?";
     };
 
@@ -2296,8 +2334,8 @@
       const opt = sel.options[sel.selectedIndex];
       const priceInput = document.getElementById("sess-base-price");
       if (sel.value === "Outro Valor / Promoção") { priceInput.value = ""; priceInput.focus(); }
-      else priceInput.value = opt.dataset.price;
-      document.getElementById("four-hands-partner-box").classList.toggle("hidden", opt.dataset.mode !== "4maos");
+      else if (opt?.dataset?.price) priceInput.value = opt.dataset.price;
+      document.getElementById("four-hands-partner-box").classList.toggle("hidden", opt?.dataset?.mode !== "4maos");
       syncSplitRemaining();
       updateSessionPreview();
     };
@@ -2305,10 +2343,12 @@
     window.updateSessionPreview = () => {
       const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
       const payCfg = getModalPaymentConfig();
-      const mode = document.getElementById("sess-service").options[document.getElementById("sess-service").selectedIndex].dataset.mode;
+      const sel = document.getElementById("sess-service");
+      const mode = sel.options[sel.selectedIndex]?.dataset?.mode || "individual";
       const therapist1 = document.getElementById("sess-therapist").value || "Terapeuta 1";
       const partner = document.getElementById("sess-partner").value;
       const isDual4Hands = mode === "4maos" && Boolean(partner);
+      const cardAdj = Number(document.getElementById("sess-card-adjustment").value || 0);
 
       document.getElementById("single-tip-box").classList.toggle("hidden", isDual4Hands);
       document.getElementById("dual-tip-box").classList.toggle("hidden", !isDual4Hands);
@@ -2336,11 +2376,11 @@
         }
       }
 
-      const calc = computeSessionAmounts(base, payCfg, mode, partner, tip1, tip1, tip2);
+      const calc = computeSessionAmounts(base, payCfg, mode, partner, tip1, tip1, tip2, cardAdj);
       document.getElementById("preview-base").innerText = formatBRL(calc.basePrice);
-      document.getElementById("preview-total-charged").innerText = calc.cardFee === 0
-        ? (calc.tip > 0 ? `${formatBRL(calc.totalCharged)} (inclui ${formatBRL(calc.tip)} caixinha)` : formatBRL(calc.totalCharged))
-        : `${formatBRL(calc.totalCharged)} (+R$ 30${calc.tip > 0 ? ` + ${formatBRL(calc.tip)} caixinha` : ""})`;
+      const feeNote = calc.cardFee > 0 ? ` +R$ ${calc.cardFee}` : "";
+      const adjNote = calc.cardAdjustment !== 0 ? ` (${calc.cardAdjustment > 0 ? "+" : ""}${formatBRL(calc.cardAdjustment)} ajuste)` : "";
+      document.getElementById("preview-total-charged").innerText = `${formatBRL(calc.totalCharged)}${feeNote}${adjNote}`;
 
       document.getElementById("preview-commission").innerText = isDual4Hands
         ? (calc.comm1 === calc.comm2 ? `${formatBRL(calc.comm1)} cada terapeuta (÷3${calc.tip > 0 ? " + caixinha" : ""})` : `${therapist1}: ${formatBRL(calc.comm1)} • ${partner}: ${formatBRL(calc.comm2)}`)
@@ -2355,21 +2395,36 @@
       const room = document.getElementById("sess-room").value;
       const sel = document.getElementById("sess-service");
       const service = sel.value;
-      const mode = sel.options[sel.selectedIndex].dataset.mode;
+      const mode = sel.options[sel.selectedIndex]?.dataset?.mode || "individual";
       const partner = mode === "4maos" ? document.getElementById("sess-partner").value : "";
-      const basePrice = Number(document.getElementById("sess-base-price").value || 0);
+      const basePriceRaw = document.getElementById("sess-base-price").value.trim();
+      const basePrice = Number(basePriceRaw || 0);
       const payCfg = getModalPaymentConfig();
       const client = document.getElementById("sess-client").value.trim();
+      const cardAdjustment = Number(document.getElementById("sess-card-adjustment").value || 0);
 
-      if (!date || !time || !therapist || basePrice <= 0) return alert("Preencha data, horário, terapeuta e valor válido.");
+      const tipRaw = (mode === "4maos" && partner)
+        ? (document.getElementById("sess-tip1").value.trim() !== "" || document.getElementById("sess-tip2").value.trim() !== "")
+        : (document.getElementById("sess-tip").value.trim() !== "");
+
+      if (!date || !time || !therapist || !room || !service || basePriceRaw === "" || basePrice <= 0) {
+        return alert("Preencha todos os campos obrigatórios (data, horário, terapeuta, sala, massagem e valor).");
+      }
+      if (!tipRaw) {
+        return alert("Informe a caixinha (digite 0 se não houve caixinha).");
+      }
+      if (!payCfg.isValid) {
+        return alert(payCfg.splitEnabled
+          ? "No pagamento misto, informe as 2 partes com a soma correta."
+          : "Selecione a forma de pagamento da massagem.");
+      }
       if (partner && partner === therapist) return alert("A segunda terapeuta deve ser diferente da primeira.");
 
-      if (payCfg.splitEnabled && !payCfg.isValid) {
-        return alert(
-          payCfg.cardFee > 0
-            ? `No pagamento misto, informe as 2 partes somando ${formatBRL(basePrice)} ou ${formatBRL(basePrice + payCfg.cardFee)}.`
-            : `No pagamento misto, informe as 2 partes somando exatamente ${formatBRL(basePrice)}.`
-        );
+      const touchesCardOrPix = payCfg.splitEnabled
+        ? hasNonCashMassagePart(payCfg.parts, payCfg.payment)
+        : !isCashPayment(payCfg.payment);
+      if (touchesCardOrPix && !pendingSessionReceiptBase64) {
+        return alert("Para pagamentos em Cartão ou Pix, anexe a foto do comprovante antes de salvar.");
       }
 
       const sessionWeek = getWeekBoundsForDate(parseDateLocal(date));
@@ -2378,11 +2433,11 @@
 
       const tipPaymentRaw = (mode === "4maos" && partner) ? document.getElementById("sess-tip-payment-dual").value : document.getElementById("sess-tip-payment").value;
       const tipPayment = tipPaymentRaw || payCfg.payment;
-      const calc = computeSessionAmounts(basePrice, payCfg, mode, partner, Number(document.getElementById("sess-tip").value || 0), Number(document.getElementById("sess-tip1").value || 0), Number(document.getElementById("sess-tip2").value || 0));
+      const calc = computeSessionAmounts(basePrice, payCfg, mode, partner, Number(document.getElementById("sess-tip").value || 0), Number(document.getElementById("sess-tip1").value || 0), Number(document.getElementById("sess-tip2").value || 0), cardAdjustment);
 
       const payload = {
         date, time, therapist, partner, room, service,
-        basePrice: calc.basePrice, cardFee: calc.cardFee, serviceAmount: calc.serviceAmount,
+        basePrice: calc.basePrice, cardFee: calc.cardFee, cardAdjustment: calc.cardAdjustment, serviceAmount: calc.serviceAmount,
         tip: calc.tip, tip1: calc.tip1, tip2: calc.tip2, tipPayment,
         totalCharged: calc.totalCharged, comm1: calc.comm1, comm2: calc.comm2, houseShare: calc.houseShare,
         payment: payCfg.payment,
@@ -2397,10 +2452,12 @@
 
       if (!editId && currentUser.role === "therapist") {
         const rules = getWeekRules(targetUnit, sessionWeek.startStr);
+        const memberObj = staffList.find(m => m.name === therapist);
+        const isExempt = isStaffExemptForWeek(memberObj, sessionWeek.startStr);
         const weekSessAfter = sessionsList.filter(s => s.unit === targetUnit && s.date >= sessionWeek.startStr && s.date <= sessionWeek.endStr);
         const countAfter = weekSessAfter.filter(s => s.therapist === therapist || s.partner === therapist).length + 1;
         const clinicHitGoal = hasClinicHitGoal(targetUnit, sessionWeek.startStr, [...weekSessAfter, payload], rules);
-        if (countAfter >= rules.fireworksGoal && clinicHitGoal) {
+        if (!isExempt && countAfter >= rules.fireworksGoal && clinicHitGoal) {
           triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`, true);
         }
       }
@@ -2418,7 +2475,7 @@
       let desc = rawDesc;
       if (type === "vale") desc = `Vale ${therapist}${rawDesc ? ` — ${rawDesc}` : ""}`;
       else if (type === "reembolso") desc = `${rawDesc} (Pago por ${therapist})`;
-      else if (type === "desconto_clinica") desc = rawDesc ? `${rawDesc} (Desc. ${therapist} p/ clínica)` : `Desconto ${therapist} p/ clínica`;
+      else if (type === "desconto_clinica") desc = rawDesc ? `${rawDesc} (Desc. manual ${therapist})` : `Desconto manual ${therapist}`;
       await addDoc(collection(db, "despesas"), { unit: activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter, type, therapist, desc, amount, date, receiptUrl: pendingReceiptBase64 || "", createdAt: Date.now() });
       closeModal("expense-modal");
     };
@@ -2667,7 +2724,7 @@
 
       document.getElementById("sessions-list").innerHTML = weekDays.map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
-        const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+        const dayMassageSum = daySessions.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s)), 0);
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
         const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
         const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
@@ -2687,6 +2744,7 @@
                   <span class="text-xs font-bold text-white">${escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${escapeHtml(getPaymentLabel(s))}</span>
+                  ${getSessionCardAdjustment(s) !== 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200 font-medium">Ajuste ${formatBRL(getSessionCardAdjustment(s))}</span>` : ""}
                   ${tipBadgeVal > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">Caixinha ${formatBRL(tipBadgeVal)}</span>` : ""}
                   ${s.receiptUrl ? `<button onclick="openSessionReceiptViewer('${s.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-emerald-500/40 text-emerald-300 underline">Comprovante</button>` : ""}
                 </div>
@@ -2805,8 +2863,8 @@
         ["DEPOSITOS", "Data", "Unidade", "Valor", "Tem Foto", "Observacao"].map(escapeCsvCell).join(";"),
         ...weekDeposits.map(d => ["DEPOSITO", d.date, d.unit || activeUnitFilter, Number(d.amount || 0).toFixed(2).replace(".", ","), d.receiptUrl ? "SIM" : "NAO", d.note || ""].map(escapeCsvCell).join(";")),
         "",
-        ["CONFERENCIA 1 A 1", "Data", "Hora", "Unidade", "Terapeuta", "Servico", "Pagamento", "Valor Liquido", "Tem Foto"].map(escapeCsvCell).join(";"),
-        ...weekSessions.map(s => ["ATENDIMENTO", s.date, s.time, s.unit || activeUnitFilter, s.partner ? `${s.therapist} + ${s.partner}` : s.therapist, s.service, getPaymentLabel(s), getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), s.receiptUrl ? "SIM" : "NAO"].map(escapeCsvCell).join(";"))
+        ["CONFERENCIA 1 A 1", "Data", "Hora", "Unidade", "Terapeuta", "Servico", "Pagamento", "Ajuste Cartao/Pix", "Valor Liquido", "Tem Foto"].map(escapeCsvCell).join(";"),
+        ...weekSessions.map(s => ["ATENDIMENTO", s.date, s.time, s.unit || activeUnitFilter, s.partner ? `${s.therapist} + ${s.partner}` : s.therapist, s.service, getPaymentLabel(s), getSessionCardAdjustment(s).toFixed(2).replace(".", ","), getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), s.receiptUrl ? "SIM" : "NAO"].map(escapeCsvCell).join(";"))
       ];
 
       downloadCsvContent(`Life_Donos_Resumo_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`, lines);
@@ -2816,17 +2874,18 @@
       const week = getSelectedWeekBounds();
       const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Periodo (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica", "Tem Foto"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Base Comissao", "Ajuste Cartao/Pix", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica", "Tem Foto"];
       const rows = [headers.map(escapeCsvCell).join(";")];
       sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet))).forEach(s => {
         const massageVal = getSessionMassageValue(s);
+        const adj = getSessionCardAdjustment(s);
         const tipVal = getSessionTipValue(s);
         const fee = getSessionCardFee(s);
         rows.push([
           s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.client || "",
           getPaymentLabel(s), getSessionTipPayment(s),
-          massageVal.toFixed(2).replace(".", ","), tipVal.toFixed(2).replace(".", ","),
-          (massageVal + tipVal).toFixed(2).replace(".", ","), fee.toFixed(2).replace(".", ","),
+          massageVal.toFixed(2).replace(".", ","), adj.toFixed(2).replace(".", ","), tipVal.toFixed(2).replace(".", ","),
+          getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), fee.toFixed(2).replace(".", ","),
           getSessionTotalCharged(s).toFixed(2).replace(".", ","), getSessionHouseShare(s).toFixed(2).replace(".", ","),
           s.receiptUrl ? "SIM" : "NAO"
         ].map(escapeCsvCell).join(";"));
