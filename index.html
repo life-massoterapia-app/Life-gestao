@@ -17,20 +17,32 @@
     .glass-card-elevated { background: linear-gradient(180deg, #1a1a1a 0%, #111111 100%); border: 1px solid #343434; }
     .hero-card { background: linear-gradient(135deg, #1d1d1d 0%, #0d0d0d 100%); border: 1px solid #404040; }
     .btn-primary { background: #FFFFFF; color: #000000; font-weight: 600; transition: all 0.15s ease; }
+    .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
     .btn-secondary { background: #1A1A1A; color: #FFFFFF; border: 1px solid #333333; transition: all 0.15s ease; }
+    .btn-secondary:active { transform: scale(0.98); background: #262626; }
     input, select, textarea { background-color: #0A0A0A !important; color: #FFFFFF !important; border: 1px solid #333333 !important; }
     input[type="checkbox"] { accent-color: #FFFFFF; width: 15px; height: 15px; }
     input:disabled, select:disabled { opacity: 0.65 !important; cursor: not-allowed !important; }
     input:focus, select:focus, textarea:focus { outline: none !important; border-color: #FFFFFF !important; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
+  <!-- HEADER OFICIAL LIFE -->
   <header class="sticky top-0 z-40 bg-black/95 backdrop-blur border-b border-neutral-800 px-4 py-3">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-full border border-neutral-700 flex items-center justify-center bg-black shrink-0">
-          <span class="font-brand text-xl font-semibold text-white">L</span>
+          <svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 18V12C24 9.5 21 8 17 8V14C17 16.5 19.5 18 24 18Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 18V12C24 9.5 27 8 31 8V14C31 16.5 28.5 18 24 18Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M21 29H15C11.5 29 9 26.5 9 23V18H15C18.5 18 21 20.5 21 24V29Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M27 29H33C36.5 29 39 26.5 39 23V18H33C29.5 18 27 20.5 27 24V29Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 17V31C24 36.5 27.5 40 32.5 40" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -53,19 +65,29 @@
           <p class="text-[11px] text-neutral-400 mt-0.5" id="header-user-info">Conectando ao sistema...</p>
         </div>
       </div>
+
       <div class="flex items-center gap-2 shrink-0">
-        <span id="sync-indicator" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <button onclick="logout()" id="btn-logout" class="hidden text-xs px-3 py-1.5 rounded border border-neutral-700 text-neutral-300 hover:text-white">Sair</button>
+        <span id="sync-indicator" class="w-2 h-2 rounded-full bg-emerald-400" title="Sincronizado com Firebase"></span>
+        <button onclick="logout()" id="btn-logout" class="hidden text-xs px-3 py-1.5 rounded border border-neutral-700 text-neutral-300 hover:text-white hover:border-white">Sair</button>
       </div>
     </div>
   </header>
 
+  <!-- TELA DE LOGIN / SELEÇÃO DE PERFIL -->
   <main id="login-screen" class="max-w-md mx-auto px-4 pt-10">
     <div class="glass-card rounded-2xl p-6 text-center space-y-6">
-      <div>
-        <h1 class="font-brand text-4xl font-medium text-white leading-none">Life</h1>
+      <div class="flex flex-col items-center justify-center pt-1">
+        <svg width="56" height="56" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 18V12C24 9.5 21 8 17 8V14C17 16.5 19.5 18 24 18Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M24 18V12C24 9.5 27 8 31 8V14C31 16.5 28.5 18 24 18Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M21 29H15C11.5 29 9 26.5 9 23V18H15C18.5 18 21 20.5 21 24V29Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M27 29H33C36.5 29 39 26.5 39 23V18H33C29.5 18 27 20.5 27 24V29Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M24 17V31C24 36.5 27.5 40 32.5 40" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <h1 class="font-brand text-4xl font-medium tracking-normal text-white mt-1 leading-none">Life</h1>
         <p class="text-[11px] uppercase tracking-[0.22em] text-neutral-400 mt-2">Massoterapia & Gestão</p>
       </div>
+
       <div class="space-y-4 text-left">
         <div>
           <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Perfil de Acesso</label>
@@ -75,6 +97,7 @@
             <option value="owner">Diretoria / Dono (Visão Executiva da Rede)</option>
           </select>
         </div>
+
         <div id="login-unit-box">
           <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Unidade</label>
           <select id="login-unit" class="w-full rounded-xl px-3.5 py-3 text-sm">
@@ -90,25 +113,31 @@
             <option value="Tijuca">Tijuca</option>
           </select>
         </div>
+
         <div id="therapist-select-box" class="space-y-3">
           <div>
             <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Selecione seu Nome</label>
-            <select id="login-therapist-name" class="w-full rounded-xl px-3.5 py-3 text-sm"></select>
+            <select id="login-therapist-name" class="w-full rounded-xl px-3.5 py-3 text-sm">
+              <option value="">Carregando equipe...</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Seu PIN Pessoal</label>
-            <input type="password" inputmode="numeric" id="login-therapist-pin" maxlength="6" placeholder="Inicial: 0000" class="w-full rounded-xl px-3.5 py-3 text-sm" />
+            <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Seu PIN Pessoal (4 dígitos)</label>
+            <input type="password" inputmode="numeric" id="login-therapist-pin" maxlength="6" placeholder="Digite seu PIN (Inicial: 0000)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
           </div>
         </div>
+
         <div id="manager-pin-box" class="hidden">
-          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5" id="admin-pin-label">PIN da Gerência</label>
-          <input type="password" inputmode="numeric" id="login-pin" maxlength="6" placeholder="Padrão: 1234" class="w-full rounded-xl px-3.5 py-3 text-sm" />
+          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5" id="admin-pin-label">PIN da Gerência da Unidade</label>
+          <input type="password" inputmode="numeric" id="login-pin" maxlength="6" placeholder="Digite o PIN (Padrão: 1234)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
         </div>
-        <button onclick="handleLogin()" class="w-full btn-primary rounded-xl py-3.5 text-sm uppercase tracking-wider">Entrar no Sistema</button>
+
+        <button onclick="handleLogin()" class="w-full btn-primary rounded-xl py-3.5 text-sm uppercase tracking-wider mt-2">Entrar no Sistema</button>
       </div>
     </div>
   </main>
 
+  <!-- PAINEL PRINCIPAL LOGADO -->
   <main id="app-screen" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-5">
     <div class="glass-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -116,74 +145,349 @@
         <select id="week-selector" onchange="handleWeekChange()" class="rounded-lg px-2.5 py-1.5 text-xs font-medium">
           <option value="0">Semana Atual (Sex–Qui)</option>
           <option value="-1">Semana Passada</option>
+          <option value="-2">2 Semanas Atrás</option>
+          <option value="-3">3 Semanas Atrás</option>
           <option value="custom">Escolher Data Específica...</option>
         </select>
         <input type="date" id="custom-week-date" onchange="renderAll()" class="hidden rounded-lg px-2 py-1 text-xs" />
       </div>
-      <span class="text-[11px] text-neutral-300 font-medium" id="week-range-label">Sex a Qui</span>
+      <div class="flex items-center gap-2">
+        <span id="week-lock-badge" class="hidden text-[10px] uppercase tracking-wider px-2 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold">🔒 Semana Fechada</span>
+        <span class="text-[11px] text-neutral-300 font-medium" id="week-range-label">Sex a Qui</span>
+      </div>
     </div>
 
+    <div id="pinned-notice-banner" class="glass-card-elevated rounded-xl p-3.5 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-white text-sm mt-0.5">◈</span>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Comunicado Oficial</p>
+          <p id="pinned-notice-text" class="text-xs text-white mt-0.5">Meta semanal: 8 clientes (Sex a Qui). Individual: 50% para a terapeuta. 4 Mãos: dividido por 3 (1/3 cada terapeuta, 1/3 casa). Cartão/Pix: +R$ 30.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="audit-alerts-box" class="hidden space-y-2"></div>
+
+    <!-- ABA 0: PAINEL EXECUTIVO -->
+    <section id="tab-executive" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Resumo da Semana</h2>
+          <p class="text-xs text-neutral-400" id="exec-subtitle">Leitura simples para conferência do caixa, equipe e depósitos</p>
+        </div>
+        <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">Baixar Planilha (CSV)</button>
+      </div>
+
+      <div id="exec-kpis-box"></div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Dinheiro (Espécie) — Total, Por Dia e Depósitos</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro na semana, dia a dia e foto do comprovante</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Espécie</span>
+        </div>
+        <div id="exec-cash-deposits-box" class="space-y-2.5"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Por Forma de Pagamento</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro, Crédito, Débito e Pix separados • Clique para ver os lançamentos</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Massagem + Caixinha</span>
+        </div>
+        <div id="exec-payment-breakdown" class="space-y-2"></div>
+        <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total de Cada Terapeuta</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Atendimentos da semana e valor final de cada uma no acerto</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Semana</span>
+        </div>
+        <div id="exec-therapists-breakdown" class="space-y-2"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total das Massagens (Por Tipo)</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Quantidade de clientes e soma do valor de cada massagem</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Sem caixinha</span>
+        </div>
+        <div id="exec-service-breakdown" class="space-y-2"></div>
+      </div>
+
+      <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Resumo das 10 Unidades</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Total da semana, total da clínica e situação do depósito em dinheiro</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Rede</span>
+        </div>
+        <div id="exec-units-bars" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS -->
     <section id="tab-sessions" class="space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold tracking-wide">Atendimentos do Ciclo</h2>
-          <p class="text-xs text-neutral-400">Massagens e caixinhas • Sex a Qui</p>
+          <p class="text-xs text-neutral-400" id="sessions-subtitle">Massagens e caixinhas • Sex a Qui</p>
         </div>
         <button id="btn-new-session" onclick="openSessionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">+ Novo Atendimento</button>
       </div>
+
       <div id="kpi-container"></div>
-      <div class="space-y-4" id="sessions-list"></div>
+      <div id="therapist-month-comparison-box" class="hidden"></div>
+
+      <div class="space-y-4" id="sessions-list">
+        <p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p>
+      </div>
     </section>
 
+    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA FINAL -->
     <section id="tab-finance" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold tracking-wide">Fechamento Semanal</h2>
-        <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs">Exportar CSV</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
+          <p class="text-xs text-neutral-400">Folha de fechamento, repasses, depósitos e caixa final</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">🔒 Travar Semana</button>
+          <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs">Exportar CSV</button>
+        </div>
       </div>
-      <div class="glass-card rounded-2xl p-4 space-y-2" id="finance-payment-breakdown"></div>
-      <div class="glass-card rounded-2xl p-4 space-y-2" id="expenses-list"></div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
+          <span class="text-[10px] text-neutral-400">Massagem + Caixinha • Clique p/ abrir</span>
+        </div>
+        <div id="finance-payment-breakdown" class="space-y-2"></div>
+        <div id="finance-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Depósitos em Dinheiro (A) por Dia — Sem Papel</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Registe o depósito de cada dia com a foto do comprovante</p>
+          </div>
+          <button onclick="openDepositModal()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Registar Depósito</button>
+        </div>
+        <div id="cash-deposits-daily-list" class="space-y-2"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total por Tipo de Massagem</h3>
+          <span class="text-[10px] text-neutral-400">Qtd Clientes & Valor das Massagens</span>
+        </div>
+        <div id="finance-service-breakdown" class="space-y-2"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
+          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Meta • Vales • Descontos</span>
+        </div>
+        <div id="team-payroll-list" class="space-y-3"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos, Vales & Descontos da Semana</h3>
+          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa / Ajuste</button>
+        </div>
+        <div id="expenses-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: TABELA OFICIAL & EQUIPE -->
+    <section id="tab-messages" class="hidden space-y-4">
+      <div>
+        <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Equipe</h2>
+        <p class="text-xs text-neutral-400">Valores Dinheiro e Cartão/Pix (+R$ 30), regras da semana e cadastro da equipe</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Tabela Life Massoterapia</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Dinheiro • Cartão/Pix (+R$ 30)</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Massagens Individuais (50% Terapeuta / 50% Casa)</p>
+          <div class="grid grid-cols-1 gap-1.5 text-neutral-300">
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Relaxante</span><strong class="text-white">R$ 220 <span class="text-neutral-400 font-normal">/ R$ 250</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Tântrica + Relaxante</span><strong class="text-white">R$ 260 <span class="text-neutral-400 font-normal">/ R$ 290</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mix Tailandesa</span><strong class="text-white">R$ 320 <span class="text-neutral-400 font-normal">/ R$ 350</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mix Nuru</span><strong class="text-white">R$ 380 <span class="text-neutral-400 font-normal">/ R$ 410</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mútua Nuru</span><strong class="text-white">R$ 480 <span class="text-neutral-400 font-normal">/ R$ 510</span></strong></div>
+          </div>
+
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold pt-2">4 Mãos (÷3: 1/3 T1, 1/3 T2, 1/3 Casa) / Voyeur (50%)</p>
+          <div class="grid grid-cols-1 gap-1.5 text-neutral-300">
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Relaxante (4 Mãos / Voyeur)</span><strong class="text-white">R$ 330 <span class="text-neutral-400 font-normal">/ R$ 360</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Tântrica + Relaxante (4 Mãos / Voyeur)</span><strong class="text-white">R$ 390 <span class="text-neutral-400 font-normal">/ R$ 420</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mix Tailandesa (4 Mãos / Voyeur)</span><strong class="text-white">R$ 480 <span class="text-neutral-400 font-normal">/ R$ 510</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mix Nuru (4 Mãos / Voyeur)</span><strong class="text-white">R$ 570 <span class="text-neutral-400 font-normal">/ R$ 600</span></strong></div>
+            <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800"><span>Mútua Nuru (4 Mãos / Voyeur)</span><strong class="text-white">R$ 720 <span class="text-neutral-400 font-normal">/ R$ 750</span></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="manager-notice-editor" class="hidden glass-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Atualizar Comunicado Fixo</h3>
+        <textarea id="msg-input" rows="2" placeholder="Digite um comunicado para fixar no topo..." class="w-full rounded-xl p-3 text-xs"></textarea>
+        <div class="flex justify-end">
+          <button onclick="updatePinnedNotice()" id="btn-pin-notice" class="btn-primary px-4 py-2 rounded-xl text-xs">Fixar no Topo</button>
+        </div>
+      </div>
+
+      <div id="manager-settings-box" class="hidden glass-card rounded-2xl p-4 space-y-4 mt-6">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe, PINs & Isenções</h3>
+        <p class="text-[11px] text-neutral-400">Defina um PIN pessoal de 4 dígitos para cada terapeuta. Terapeutas fixas com 0 atendimentos na semana não pagam valor de meta.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="text" id="new-staff-name" placeholder="Nome (ex: Karol)" class="rounded-xl px-3 py-2 text-xs" />
+          <input type="text" inputmode="numeric" id="new-staff-pin" maxlength="6" placeholder="PIN (ex: 1234)" class="rounded-xl px-3 py-2 text-xs" />
+          <select id="new-staff-type" class="rounded-xl px-3 py-2 text-xs">
+            <option value="fixa">Fixa (Meta 8 clientes)</option>
+            <option value="avulsa">Avulsa / Convidada (Isenta)</option>
+            <option value="gerente_isenta">Gerente Isenta (Thaís)</option>
+            <option value="gerente_padrao">Gerente Outra Unidade (Com Meta)</option>
+          </select>
+          <button onclick="addStaffMember()" class="btn-primary rounded-xl py-2 text-xs">Adicionar</button>
+        </div>
+
+        <div id="staff-management-list" class="space-y-2"></div>
+
+        <div class="pt-3 border-t border-neutral-800 flex items-center justify-between">
+          <span class="text-xs text-neutral-400" id="unit-pin-label">PIN da Gerência (Unidade):</span>
+          <div class="flex gap-2">
+            <input type="text" id="settings-pin-input" maxlength="6" class="w-24 rounded-lg px-2.5 py-1 text-xs text-center" />
+            <button onclick="saveNewUnitPin()" class="btn-secondary px-3 py-1 rounded-lg text-xs">Salvar PIN</button>
+          </div>
+        </div>
+
+        <div id="owner-master-pin-box" class="hidden pt-3 border-t border-neutral-800 flex items-center justify-between">
+          <span class="text-xs text-white font-medium">PIN Master Diretoria / Dono:</span>
+          <div class="flex gap-2">
+            <input type="text" id="settings-owner-pin-input" maxlength="6" class="w-24 rounded-lg px-2.5 py-1 text-xs text-center" />
+            <button onclick="saveNewOwnerPin()" class="btn-primary px-3 py-1 rounded-lg text-xs">Salvar Master</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-neutral-800 z-40">
-    <div class="max-w-3xl mx-auto grid grid-cols-2 py-2">
-      <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white text-[10px]">Atendimentos</button>
-      <button onclick="switchTab('finance')" id="nav-finance" class="flex flex-col items-center gap-1 py-1 text-neutral-500 text-[10px]">Fechamento</button>
+    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-3 py-2">
+      <button onclick="switchTab('executive')" id="nav-executive" class="hidden flex-col items-center gap-1 py-1 text-white">
+        <span class="text-base">❖</span>
+        <span class="text-[10px] font-medium">Painel Rede</span>
+      </button>
+      <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white">
+        <span class="text-base">✦</span>
+        <span class="text-[10px] font-medium">Atendimentos</span>
+      </button>
+      <button onclick="switchTab('finance')" id="nav-finance" class="hidden flex-col items-center gap-1 py-1 text-neutral-500">
+        <span class="text-base">◈</span>
+        <span class="text-[10px] font-medium">Fechamento</span>
+      </button>
+      <button onclick="switchTab('messages')" id="nav-messages" class="flex flex-col items-center gap-1 py-1 text-neutral-500">
+        <span class="text-base">☰</span>
+        <span class="text-[10px] font-medium">Tabela & Equipe</span>
+      </button>
     </div>
   </nav>
 
+  <!-- MODAL NOVO / EDITAR ATENDIMENTO -->
   <div id="session-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
     <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
-        <h3 id="session-modal-title" class="text-sm font-bold uppercase tracking-wider">Registrar Atendimento</h3>
+        <h3 id="session-modal-title" class="text-sm font-bold uppercase tracking-wider">Registar Atendimento</h3>
         <button onclick="closeModal('session-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
       </div>
+
       <input type="hidden" id="sess-edit-id" value="" />
+
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="block text-neutral-400 mb-1">Data</label><input type="date" id="sess-date" class="w-full rounded-xl px-3 py-2.5" /></div>
-          <div><label class="block text-neutral-400 mb-1">Horário</label><input type="time" id="sess-time" class="w-full rounded-xl px-3 py-2.5" /></div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Data</label>
+            <input type="date" id="sess-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Horário</label>
+            <input type="time" id="sess-time" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="block text-neutral-400 mb-1">Terapeuta</label><select id="sess-therapist" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select></div>
-          <div><label class="block text-neutral-400 mb-1">Sala</label><select id="sess-room" class="w-full rounded-xl px-3 py-2.5"><option>Sala 1</option><option>Sala 2</option><option>Sala 3</option><option>Sala 4</option></select></div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Terapeuta</label>
+            <select id="sess-therapist" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Sala</label>
+            <select id="sess-room" class="w-full rounded-xl px-3 py-2.5">
+              <option value="Sala 1">Sala 1</option>
+              <option value="Sala 2">Sala 2</option>
+              <option value="Sala 3">Sala 3</option>
+              <option value="Sala 4">Sala 4</option>
+              <option value="Sala 5">Sala 5</option>
+              <option value="Sala 6">Sala 6</option>
+            </select>
+          </div>
         </div>
+
         <div>
-          <label class="block text-neutral-400 mb-1">Tipo de Massagem</label>
+          <label class="block text-neutral-400 mb-1">Tipo de Massagem (Dinheiro / Cartão-Pix +R$ 30)</label>
           <select id="sess-service" onchange="handleServiceChange()" class="w-full rounded-xl px-3 py-2.5">
-            <option value="Relaxante" data-price="220" data-mode="individual">Relaxante — R$ 220 / R$ 250</option>
-            <option value="Mútua Nuru" data-price="480" data-mode="individual">Mútua Nuru — R$ 480 / R$ 510</option>
-            <option value="Outro Valor / Promoção" data-price="" data-mode="individual">Outro Valor / Promoção</option>
+            <optgroup label="MASSAGENS INDIVIDUAIS (50%)">
+              <option value="Relaxante" data-price="220" data-mode="individual">Relaxante — R$ 220 Dinheiro / R$ 250 Cartão-Pix</option>
+              <option value="Tântrica + Relaxante" data-price="260" data-mode="individual">Tântrica + Relaxante — R$ 260 Dinheiro / R$ 290 Cartão-Pix</option>
+              <option value="Mix Tailandesa" data-price="320" data-mode="individual">Mix Tailandesa — R$ 320 Dinheiro / R$ 350 Cartão-Pix</option>
+              <option value="Mix Nuru" data-price="380" data-mode="individual">Mix Nuru — R$ 380 Dinheiro / R$ 410 Cartão-Pix</option>
+              <option value="Mútua Nuru" data-price="480" data-mode="individual">Mútua Nuru — R$ 480 Dinheiro / R$ 510 Cartão-Pix</option>
+            </optgroup>
+            <optgroup label="VOYEUR (50%) / 4 MÃOS (÷3)">
+              <option value="Relaxante (Voyeur / 4 Mãos)" data-price="330" data-mode="4maos">Relaxante 4 Mãos/Voyeur — R$ 330 Dinheiro / R$ 360 Cartão-Pix</option>
+              <option value="Tântrica + Relaxante (Voyeur / 4 Mãos)" data-price="390" data-mode="4maos">Tântrica + Relaxante 4 Mãos/Voyeur — R$ 390 Dinheiro / R$ 420 Cartão-Pix</option>
+              <option value="Mix Tailandesa (Voyeur / 4 Mãos)" data-price="480" data-mode="4maos">Mix Tailandesa 4 Mãos/Voyeur — R$ 480 Dinheiro / R$ 510 Cartão-Pix</option>
+              <option value="Mix Nuru (Voyeur / 4 Mãos)" data-price="570" data-mode="4maos">Mix Nuru 4 Mãos/Voyeur — R$ 570 Dinheiro / R$ 600 Cartão-Pix</option>
+              <option value="Mútua Nuru (Voyeur / 4 Mãos)" data-price="720" data-mode="4maos">Mútua Nuru 4 Mãos/Voyeur — R$ 720 Dinheiro / R$ 750 Cartão-Pix</option>
+            </optgroup>
+            <optgroup label="OUTROS">
+              <option value="Outro Valor / Promoção" data-price="" data-mode="individual">Outro Valor / Promoção (Digitar)</option>
+            </optgroup>
           </select>
         </div>
+
         <div id="four-hands-partner-box" class="hidden">
-          <label class="block text-neutral-400 mb-1">Segunda Terapeuta</label>
+          <label class="block text-neutral-400 mb-1">Segunda Terapeuta (4 Mãos — Opcional para Voyeur)</label>
           <select id="sess-partner" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Valor da Massagem (Dinheiro) (R$)</label>
-            <input type="number" id="sess-base-price" value="480" min="0" step="0.01" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="sess-base-price" value="220" min="0" step="0.01" placeholder="220" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div id="single-payment-box">
             <label class="block text-neutral-400 mb-1">Pagamento da Massagem</label>
@@ -195,39 +499,222 @@
             </select>
           </div>
         </div>
+
         <label class="flex items-center gap-2 bg-black border border-neutral-800 rounded-xl px-3 py-2 cursor-pointer select-none">
           <input type="checkbox" id="sess-split-enabled" onchange="toggleSplitPaymentBox()" />
           <span class="text-neutral-200 font-medium">Pagamento misto (2 formas na massagem)</span>
         </label>
+
         <div id="split-payment-box" class="hidden bg-black border border-neutral-800 rounded-xl p-3 space-y-2.5">
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-neutral-400 mb-1">Parte 1 (Forma)</label><select id="sess-pay1-method" onchange="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2"><option value="D">D — Débito</option><option value="A">A — Dinheiro</option><option value="P">P — Pix</option><option value="C">C — Crédito</option></select></div>
-            <div><label class="block text-neutral-400 mb-1">Parte 1 (R$)</label><input type="number" id="sess-pay1-amount" min="0" step="0.01" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" /></div>
+            <div>
+              <label class="block text-neutral-400 mb-1">Parte 1 (Forma)</label>
+              <select id="sess-pay1-method" onchange="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2">
+                <option value="D">D — Débito</option>
+                <option value="A">A — Dinheiro</option>
+                <option value="P">P — Pix</option>
+                <option value="C">C — Crédito</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-neutral-400 mb-1">Parte 1 (R$)</label>
+              <input type="number" id="sess-pay1-amount" min="0" step="0.01" placeholder="0.00" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-neutral-400 mb-1">Parte 2 (Forma)</label><select id="sess-pay2-method" onchange="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2"><option value="A">A — Dinheiro</option><option value="P">P — Pix</option><option value="C">C — Crédito</option><option value="D">D — Débito</option></select></div>
-            <div><label class="block text-neutral-400 mb-1">Parte 2 (R$)</label><input type="number" id="sess-pay2-amount" min="0" step="0.01" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" /></div>
+            <div>
+              <label class="block text-neutral-400 mb-1">Parte 2 (Forma)</label>
+              <select id="sess-pay2-method" onchange="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2">
+                <option value="A">A — Dinheiro</option>
+                <option value="P">P — Pix</option>
+                <option value="C">C — Crédito</option>
+                <option value="D">D — Débito</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-neutral-400 mb-1">Parte 2 (R$)</label>
+              <input type="number" id="sess-pay2-amount" min="0" step="0.01" placeholder="0.00" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
+            </div>
           </div>
           <p id="split-payment-status" class="text-[10px] text-neutral-400"></p>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="block text-neutral-400 mb-1">Caixinha (R$)</label><input type="number" id="sess-tip" value="0" min="0" step="0.01" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" /></div>
-          <div><label class="block text-neutral-400 mb-1">Pagamento Caixinha</label><select id="sess-tip-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"><option value="">Igual ao da massagem</option><option value="A">A — Dinheiro</option><option value="C">C — Crédito</option><option value="D">D — Débito</option><option value="P">P — Pix</option></select></div>
+
+        <div id="single-tip-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
+            <input type="number" id="sess-tip" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Pagamento da Caixinha</label>
+            <select id="sess-tip-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Igual ao da massagem</option>
+              <option value="A">A — Dinheiro</option>
+              <option value="C">C — Crédito</option>
+              <option value="D">D — Débito</option>
+              <option value="P">P — Pix</option>
+            </select>
+          </div>
         </div>
-        <div><label class="block text-neutral-400 mb-1">Cliente / Observação</label><input type="text" id="sess-client" class="w-full rounded-xl px-3 py-2.5" /></div>
+
+        <div id="dual-tip-box" class="hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
+              <input type="number" id="sess-tip1" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
+              <input type="number" id="sess-tip2" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Pagamento das Caixinhas</label>
+            <select id="sess-tip-payment-dual" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="">Igual ao da massagem</option>
+              <option value="A">A — Dinheiro</option>
+              <option value="C">C — Crédito</option>
+              <option value="D">D — Débito</option>
+              <option value="P">P — Pix</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Cliente / Observação (Opcional)</label>
+          <input type="text" id="sess-client" placeholder="Nome ou observação rápida" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
         <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-1 text-[11px]">
-          <div class="flex justify-between"><span class="text-neutral-400">Valor da Massagem:</span><strong id="preview-base">R$ 480,00</strong></div>
-          <div class="flex justify-between"><span class="text-neutral-400">Total Cobrado do Cliente:</span><strong id="preview-total-charged">R$ 480,00</strong></div>
-          <div class="flex justify-between border-t border-neutral-800 pt-1"><span class="text-neutral-300">Repasse Terapeuta (+ Caixinha):</span><strong id="preview-commission">R$ 240,00</strong></div>
+          <div class="flex justify-between">
+            <span class="text-neutral-400">Valor da Massagem:</span>
+            <span class="font-bold text-white" id="preview-base">R$ 220,00</span>
+          </div>
+          <div class="flex justify-between" id="preview-tip-row">
+            <span class="text-neutral-400">Total Cobrado do Cliente:</span>
+            <span class="font-bold text-white" id="preview-total-charged">R$ 220,00</span>
+          </div>
+          <div class="flex justify-between border-t border-neutral-800 pt-1 gap-2">
+            <span class="text-neutral-300 font-medium">Repasse Terapeuta (+ Caixinha):</span>
+            <span class="font-bold text-white text-right" id="preview-commission">R$ 110,00</span>
+          </div>
         </div>
-        <button id="btn-save-session" onclick="saveSession()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold">Confirmar Lançamento</button>
+
+        <button id="btn-save-session" onclick="saveSession()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">Confirmar Lançamento</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL NOVA DESPESA / REEMBOLSO / VALE / DESCONTO P/ CLÍNICA -->
+  <div id="expense-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa, Reembolso, Vale ou Ajuste</h3>
+        <button onclick="closeModal('expense-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-neutral-400 mb-1">Origem / Tipo do Lançamento</label>
+          <select id="exp-type" onchange="toggleExpensePersonBox()" class="w-full rounded-xl px-3 py-2.5">
+            <option value="casa">Despesa da Clínica (Desconta do total da clínica)</option>
+            <option value="reembolso">Compra p/ Clínica Paga do Bolso (Despesa + Reembolsar no Fechamento)</option>
+            <option value="vale">Vale / Adiantamento de Terapeuta (Descontar no Fechamento)</option>
+            <option value="desconto_clinica">Desconto da Terapeuta p/ Clínica (Ex: taxa esquecida — não é vale)</option>
+          </select>
+        </div>
+
+        <div id="exp-person-box" class="hidden">
+          <label class="block text-neutral-400 mb-1" id="exp-person-label">Quem Pagou / Recebeu?</label>
+          <select id="exp-therapist" class="w-full rounded-xl px-3 py-2.5"></select>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Descrição / Motivo</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Taxa cartão esquecida / incensos..." class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Valor (R$)</label>
+            <input type="number" id="exp-amount" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Data</label>
+            <input type="date" id="exp-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Foto da Notinha / Comprovante (Opcional)</label>
+          <input type="file" id="exp-receipt-input" accept="image/*" capture="environment" onchange="handleReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
+          <div id="exp-receipt-preview-box" class="hidden mt-2 relative">
+            <img id="exp-receipt-preview" src="" alt="Notinha" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
+            <button type="button" onclick="clearReceiptPhoto()" class="mt-1 text-[10px] text-red-400 underline block mx-auto">Remover foto</button>
+          </div>
+        </div>
+
+        <button id="btn-save-expense" onclick="saveExpense()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">Confirmar Lançamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEPÓSITO EM DINHEIRO DO DIA -->
+  <div id="deposit-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Registar Depósito em Dinheiro</h3>
+        <button onclick="closeModal('deposit-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Dia Referente do Caixa</label>
+            <input type="date" id="dep-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Valor Depositado (R$)</label>
+            <input type="number" id="dep-amount" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Observação / Identificação (Opcional)</label>
+          <input type="text" id="dep-note" placeholder="Ex: Depósito Itaú envelope / caixa sexta" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Foto do Comprovante de Depósito</label>
+          <input type="file" id="dep-receipt-input" accept="image/*" capture="environment" onchange="handleDepositReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
+          <div id="dep-receipt-preview-box" class="hidden mt-2 relative">
+            <img id="dep-receipt-preview" src="" alt="Comprovante de Depósito" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
+            <button type="button" onclick="clearDepositReceiptPhoto()" class="mt-1 text-[10px] text-red-400 underline block mx-auto">Remover foto</button>
+          </div>
+        </div>
+
+        <button id="btn-save-deposit" onclick="saveDeposit()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">Guardar Depósito & Comprovante</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAR FOTO DA NOTINHA / COMPROVANTE -->
+  <div id="receipt-viewer-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal('receipt-viewer-modal')">
+    <div class="glass-card-elevated max-w-md w-full rounded-2xl p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+        <h3 id="receipt-viewer-title" class="text-xs font-bold uppercase tracking-wider">Comprovante / Notinha</h3>
+        <button onclick="closeModal('receipt-viewer-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+      <img id="receipt-viewer-img" src="" alt="Notinha" class="w-full max-h-[70vh] object-contain rounded-xl bg-black" />
+    </div>
+  </div>
+
+  <canvas id="fireworks-canvas" class="hidden fixed inset-0 pointer-events-none z-50"></canvas>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, collection, addDoc, doc, setDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAJdVuqRiceCzdKtrZg6o29AK0mRvpt5PA",
@@ -241,17 +728,101 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const ALL_UNITS = [
+      "Botafogo", "Barra Américas", "Jardim Oceânico", "Centro Carioca",
+      "Castelo", "Copacabana", "Ipanema", "Niterói", "Recreio", "Tijuca"
+    ];
+
+    const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    const WEEKDAYS_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    const MAX_BASE64_CHARS = 750000;
+
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
+    let expandedMethodCode = null;
+    let expandedFinanceMethodCode = null;
     let staffList = [];
     let sessionsList = [];
     let expensesList = [];
-    let appSettings = { pin: "1234", ownerPin: "9999", unitPins: {} };
+    let depositsList = [];
+    let lockedWeeksMap = {};
+    let weekExemptionsMap = {};
+    let weekPrizeOverridesMap = {};
+    let personalGoalsMap = {};
+    let pendingReceiptBase64 = "";
+    let pendingDepositReceiptBase64 = "";
+    let appSettings = {
+      pin: "1234",
+      ownerPin: "9999",
+      unitPins: {},
+      pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui). Individual: 50% para a terapeuta. 4 Mãos: dividido por 3 (1/3 cada terapeuta, 1/3 casa). Cartão/Pix: +R$ 30."
+    };
 
-    const formatBRL = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    const getTodayStr = () => { const n = new Date(); return new Date(n - n.getTimezoneOffset() * 60000).toISOString().split("T")[0]; };
-    const toLocalDateStr = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-    const isAdminRole = (r) => r === "manager" || r === "owner";
+    const DEFAULT_STAFF = [
+      { name: "Thaís", type: "gerente_isenta", unit: "Botafogo", pin: "1234" },
+      { name: "Karol", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Luna", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Maya", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Verenah (Avulsa)", type: "avulsa", unit: "Botafogo", pin: "0000" }
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function escapeCsvCell(value) {
+      return `"${String(value ?? "").replace(/"/g, '""')}"`;
+    }
+
+    function isAdminRole(role) {
+      return role === "manager" || role === "owner";
+    }
+
+    function calculateWeeklyPrize(totalWeek) {
+      const amount = Number(totalWeek || 0);
+      if (amount < 7000) return 0;
+      return 100 + (Math.floor((amount - 7000) / 1000) * 50);
+    }
+
+    function getUnitManagerPin(unitName) {
+      if (appSettings.unitPins && appSettings.unitPins[unitName]) return String(appSettings.unitPins[unitName]).trim();
+      return String(appSettings.pin || "1234").trim();
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      return new Date(now - now.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    }
+
+    function toLocalDateStr(d) {
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} (${WEEKDAYS_SHORT[dt.getDay()]})`;
+    }
+
+    function formatFullDayCardTitle(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+    }
+
+    function getWeekDaysList(startStr) {
+      const [y, m, d] = startStr.split("-").map(Number);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(y, m - 1, d + i, 12, 0, 0);
+        if (dt.getDay() !== 0) days.push(toLocalDateStr(dt));
+      }
+      return days;
+    }
 
     function getWeekBoundsForDate(baseDate) {
       const ref = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 12, 0, 0);
@@ -259,66 +830,186 @@
       const diffToFriday = (day >= 5) ? (day - 5) : (day + 2);
       const friday = new Date(ref); friday.setDate(ref.getDate() - diffToFriday);
       const thursday = new Date(friday); thursday.setDate(friday.getDate() + 6);
-      return { startStr: toLocalDateStr(friday), endStr: toLocalDateStr(thursday), label: `${friday.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} (Sex) até ${thursday.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} (Qui)` };
+      return {
+        startStr: toLocalDateStr(friday),
+        endStr: toLocalDateStr(thursday),
+        label: `${friday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Sex) até ${thursday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Qui)`
+      };
     }
 
     function getSelectedWeekBounds() {
       const mode = document.getElementById("week-selector").value;
-      if (mode === "custom" && document.getElementById("custom-week-date").value) {
-        const [y, m, d] = document.getElementById("custom-week-date").value.split("-").map(Number);
-        return getWeekBoundsForDate(new Date(y, m - 1, d));
+      if (mode === "custom") {
+        const customVal = document.getElementById("custom-week-date").value;
+        if (customVal) {
+          const [y, m, d] = customVal.split("-").map(Number);
+          return getWeekBoundsForDate(new Date(y, m - 1, d));
+        }
       }
-      const t = new Date();
-      t.setDate(t.getDate() + (Number(mode || 0) * 7));
-      return getWeekBoundsForDate(t);
+      const target = new Date();
+      target.setDate(target.getDate() + (Number(mode || 0) * 7));
+      return getWeekBoundsForDate(target);
     }
 
-    function getSessionMassageValue(s) {
-      const explicit = Number(s.basePrice);
-      if (!Number.isNaN(explicit) && explicit > 0) return explicit;
-      return Math.max(0, Number(s.totalCharged || 0) - Number(s.tip || 0) - Number(s.cardFee || 0));
+    function getMonthBoundsForDateStr(dateStr) {
+      const [y, m] = dateStr.split("-").map(Number);
+      const firstCurrent = new Date(y, m - 1, 1, 12, 0, 0);
+      const lastCurrent = new Date(y, m, 0, 12, 0, 0);
+      const currentLabel = firstCurrent.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      return {
+        startStr: toLocalDateStr(firstCurrent),
+        endStr: toLocalDateStr(lastCurrent),
+        currentLabel: currentLabel.charAt(0).toUpperCase() + currentLabel.slice(1)
+      };
+    }
+
+    function getMonthWeeksList(startStr, endStr) {
+      const [sy, sm, sd] = startStr.split("-").map(Number);
+      const [ey, em, ed] = endStr.split("-").map(Number);
+      const monthEnd = new Date(ey, em - 1, ed, 12, 0, 0);
+      const cursor = getWeekBoundsForDate(new Date(sy, sm - 1, sd, 12, 0, 0));
+      let curFriday = new Date(Number(cursor.startStr.split("-")[0]), Number(cursor.startStr.split("-")[1]) - 1, Number(cursor.startStr.split("-")[2]), 12, 0, 0);
+      const weeks = [];
+      let idx = 1;
+      while (curFriday <= monthEnd) {
+        const curThursday = new Date(curFriday); curThursday.setDate(curFriday.getDate() + 6);
+        weeks.push({
+          label: `Sem. ${idx} (${curFriday.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}–${curThursday.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })})`,
+          startStr: toLocalDateStr(curFriday),
+          endStr: toLocalDateStr(curThursday)
+        });
+        curFriday = new Date(curFriday); curFriday.setDate(curFriday.getDate() + 7);
+        idx += 1;
+      }
+      return weeks;
+    }
+
+    function isWeekLocked(unit, weekStartStr) {
+      if (!unit || unit === "ALL") return false;
+      return Boolean(lockedWeeksMap[`${unit}_${weekStartStr}`]);
+    }
+
+    function isStaffExemptForWeek(member, weekStartStr) {
+      if (!member) return false;
+      if (member.type === "gerente_isenta" || member.type === "avulsa") return true;
+      return Boolean(weekExemptionsMap[`${member.unit || activeUnitFilter}_${weekStartStr}_${member.id}`]);
+    }
+
+    function getPersonalGoalKey(unitName, weekStartStr, therapistName) {
+      return `${unitName}__${weekStartStr}__${therapistName}`;
+    }
+
+    function getPersonalGoalTarget(unitName, weekStartStr, therapistName) {
+      const exact = personalGoalsMap[getPersonalGoalKey(unitName, weekStartStr, therapistName)];
+      if (exact && typeof exact.targetAmount === "number" && exact.targetAmount > 0) return exact.targetAmount;
+      const fallback = Object.values(personalGoalsMap).find(g => g && g.weekStart === weekStartStr && g.therapistName === therapistName && g.targetAmount > 0);
+      return fallback ? fallback.targetAmount : 0;
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function isCashPayment(code) {
+      return code === "A";
     }
 
     function normalizePaymentParts(s) {
       if (Array.isArray(s.paymentParts) && s.paymentParts.length > 0) {
-        return s.paymentParts.map(p => ({ method: p.method || "A", amount: Math.max(0, Number(p.amount || 0)) })).filter(p => p.amount > 0);
+        return s.paymentParts
+          .map(p => ({ method: p.method || "A", amount: Math.max(0, Number(p.amount || 0)) }))
+          .filter(p => p.amount > 0);
       }
-      return [{ method: s.payment || "A", amount: getSessionMassageValue(s) }];
+      const massageVal = getSessionMassageValue(s);
+      return [{ method: s.payment || "A", amount: massageVal }];
     }
 
-    function hasNonCashPart(parts, fallback) {
-      if (Array.isArray(parts) && parts.length > 0) return parts.some(p => p.method !== "A" && Number(p.amount || 0) > 0);
-      return fallback !== "A";
-    }
-
-    function getModalPaymentConfig() {
-      const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
-      const splitEnabled = document.getElementById("sess-split-enabled").checked;
-      if (!splitEnabled) {
-        const method = document.getElementById("sess-payment").value;
-        return { splitEnabled: false, payment: method, parts: [], cardFee: method === "A" ? 0 : 30 };
+    function hasNonCashMassagePart(parts, fallbackPayment) {
+      if (Array.isArray(parts) && parts.length > 0) {
+        return parts.some(p => p.method !== "A" && Number(p.amount || 0) > 0);
       }
-      const m1 = document.getElementById("sess-pay1-method").value;
-      const a1 = Math.max(0, Number(document.getElementById("sess-pay1-amount").value || 0));
-      const m2 = document.getElementById("sess-pay2-method").value;
-      const a2 = Math.max(0, Number(document.getElementById("sess-pay2-amount").value || 0));
-      const parts = [{ method: m1, amount: a1 }, { method: m2, amount: a2 }].filter(p => p.amount > 0);
-      const cardFee = hasNonCashPart(parts, m1) ? 30 : 0;
-      const partsSum = parts.reduce((acc, p) => acc + p.amount, 0);
-      const matchesBase = Math.abs(partsSum - base) < 0.01;
-      const matchesCharged = cardFee > 0 && Math.abs(partsSum - (base + cardFee)) < 0.01;
-      return { splitEnabled: true, payment: parts[0]?.method || m1, parts, cardFee, partsSum, isValid: parts.length >= 2 && (matchesBase || matchesCharged) };
+      return !isCashPayment(fallbackPayment);
     }
 
-    function getPaymentLabel(s) {
-      const parts = normalizePaymentParts(s);
-      if (parts.length > 1) return `Misto: ${parts.map(p => `${p.method} ${formatBRL(p.amount)}`).join(" + ")}`;
-      return parts[0]?.method || s.payment || "A";
+    function getPaymentLabel(codeOrSession) {
+      if (typeof codeOrSession === "object" && codeOrSession !== null) {
+        const parts = normalizePaymentParts(codeOrSession);
+        if (parts.length > 1) {
+          const feeNote = hasNonCashMassagePart(parts, codeOrSession.payment) ? " (+R$ 30)" : "";
+          return `Misto: ${parts.map(p => `${p.method} ${formatBRL(p.amount)}`).join(" + ")}${feeNote}`;
+        }
+        return getPaymentLabel(parts[0]?.method || codeOrSession.payment || "A");
+      }
+      if (codeOrSession === "C") return "C — Crédito (+R$ 30)";
+      if (codeOrSession === "D") return "D — Débito (+R$ 30)";
+      if (codeOrSession === "P") return "P — Pix (+R$ 30)";
+      if (codeOrSession === "A") return "A — Dinheiro";
+      return codeOrSession || "A";
     }
 
+    function computeSessionAmounts(basePrice, paymentConfig, mode, partner, tipInput, tip1Input, tip2Input) {
+      const base = Math.max(0, Number(basePrice || 0));
+      const hasPartner = Boolean(mode === "4maos" && partner);
+      const parts = Array.isArray(paymentConfig?.parts) ? paymentConfig.parts : [];
+      const primaryMethod = paymentConfig?.payment || parts[0]?.method || "A";
+      const hasNonCash = parts.length > 0 ? hasNonCashMassagePart(parts, primaryMethod) : !isCashPayment(primaryMethod);
+      const cardFee = hasNonCash ? 30 : 0;
+      const serviceAmount = base + cardFee;
+
+      let tip1 = 0, tip2 = 0, tip = 0, comm1 = 0, comm2 = 0, houseShare = 0;
+      if (hasPartner) {
+        tip1 = Math.max(0, Number(tip1Input || 0));
+        tip2 = Math.max(0, Number(tip2Input || 0));
+        tip = tip1 + tip2;
+        const therapistShare = base / 3;
+        comm1 = therapistShare + tip1;
+        comm2 = therapistShare + tip2;
+        houseShare = (base / 3) + cardFee;
+      } else {
+        tip1 = Math.max(0, Number(tipInput || 0));
+        tip = tip1;
+        const therapistShare = base * 0.5;
+        comm1 = therapistShare + tip1;
+        houseShare = (base * 0.5) + cardFee;
+      }
+
+      return {
+        basePrice: base, cardFee, serviceAmount, tip, tip1, tip2,
+        totalCharged: serviceAmount + tip, comm1, comm2, houseShare
+      };
+    }
+
+    function getSessionTipValue(s) {
+      if (s.tip !== undefined && s.tip !== null && s.tip !== "") {
+        const directTip = Number(s.tip);
+        if (!Number.isNaN(directTip) && directTip > 0) return directTip;
+      }
+      const dualSum = Number(s.tip1 || 0) + Number(s.tip2 || 0);
+      return dualSum > 0 ? dualSum : 0;
+    }
+
+    function getSessionTipPayment(s) {
+      return s.tipPayment || s.payment || "A";
+    }
+
+    function getSessionCardFee(s) {
+      if (typeof s.cardFee === "number") return s.cardFee;
+      return hasNonCashMassagePart(s.paymentParts, s.payment) ? 30 : 0;
+    }
+
+    function getSessionMassageValue(s) {
+      const explicitBase = Number(s.basePrice);
+      if (!Number.isNaN(explicitBase) && explicitBase > 0) return explicitBase;
+      const charged = Number(s.totalCharged || 0);
+      const tip = getSessionTipValue(s);
+      const fee = getSessionCardFee(s);
+      return Math.max(0, charged - tip - fee);
+    }
+
+    // Desconta o acréscimo de R$ 30 uma única vez na parte não-dinheiro (D/C/P) para não inflar o total por método
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
-      const fee = Number(s.cardFee || 0);
+      const fee = getSessionCardFee(s);
       let feeAdjusted = false;
       let total = parts.reduce((acc, p) => {
         let amt = Number(p.amount || 0);
@@ -328,18 +1019,556 @@
         }
         return acc + (p.method === code ? amt : 0);
       }, 0);
-      const tip = Number(s.tip || 0);
-      if (tip > 0 && (s.tipPayment || s.payment || "A") === code) total += tip;
+      const tipVal = getSessionTipValue(s);
+      if (tipVal > 0 && getSessionTipPayment(s) === code) total += tipVal;
       return total;
     }
+
+    function sessionTouchesMethod(s, code) {
+      const parts = normalizePaymentParts(s);
+      const inMassage = parts.some(p => p.method === code && Number(p.amount || 0) > 0);
+      const inTip = getSessionTipValue(s) > 0 && getSessionTipPayment(s) === code;
+      return inMassage || inTip;
+    }
+
+    function getSessionValueWithoutFee(s) {
+      return getSessionMassageValue(s) + getSessionTipValue(s);
+    }
+
+    function sumSessionsWithoutFee(list) {
+      return list.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+    }
+
+    function getClinicExpensesTotal(weekExpenses) {
+      return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getClinicTherapistDeductionsTotal(weekExpenses) {
+      return (weekExpenses || []).filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getTherapistDeductionForRange(unitName, therapistName, startStr, endStr) {
+      return expensesList
+        .filter(e => e.type === "desconto_clinica" && e.therapist === therapistName && (!unitName || e.unit === unitName) && e.date >= startStr && e.date <= endStr)
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getValorLiquidoSemana(grossAmount, deductionAmount) {
+      return Math.max(0, Number(grossAmount || 0) - Number(deductionAmount || 0));
+    }
+
+    function getWeekCashOutflows(weekExpenses) {
+      return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getCashNetAmount(sessions, expenses = []) {
+      const cashGross = (sessions || []).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+      return Math.max(0, cashGross - getWeekCashOutflows(expenses));
+    }
+
+    function getSessionTotalCharged(s) {
+      return getSessionValueWithoutFee(s) + getSessionCardFee(s);
+    }
+
+    function getSessionCommissions(s) {
+      const massageVal = getSessionMassageValue(s);
+      const t1 = Number(s.tip1 ?? s.tip ?? 0);
+      const t2 = Number(s.tip2 ?? 0);
+      if (s.partner) {
+        const share = massageVal / 3;
+        return { comm1: share + t1, comm2: share + t2 };
+      }
+      return { comm1: (massageVal * 0.5) + t1, comm2: 0 };
+    }
+
+    function getSessionHouseShare(s) {
+      const massageVal = getSessionMassageValue(s);
+      return s.partner ? (massageVal / 3) : (massageVal * 0.5);
+    }
+
+    function computeUnitCycleNetBalance(unitName, weekStartStr, uSessions, uExpenses) {
+      const clinicExp = getClinicExpensesTotal(uExpenses);
+      const deductionsToClinic = getClinicTherapistDeductionsTotal(uExpenses);
+      if (!uSessions || uSessions.length === 0) return deductionsToClinic - clinicExp;
+
+      const uBruto = sumSessionsWithoutFee(uSessions);
+      const uHouse = uSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
+      const uStaff = staffList.filter(m => !m.unit || m.unit === unitName);
+      let uPenalties = 0;
+      uStaff.forEach(member => {
+        const count = uSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
+        if (!isStaffExemptForWeek(member, weekStartStr) && count > 0 && count < 8) uPenalties += 110;
+      });
+      const autoPrize = calculateWeeklyPrize(uBruto);
+      const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
+      const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
+      return uHouse + uPenalties + deductionsToClinic - (200 + prize) - clinicExp;
+    }
+
+    function buildPaymentBreakdownHTML(sessions, options = {}) {
+      const { expandableMethods = false, activeExpandedCode = null, toggleFnName = "toggleMethodInlineDrawer", weekExpenses = [] } = options;
+      const methods = [
+        { code: "A", label: "Dinheiro (Espécie)" },
+        { code: "C", label: "Cartão de Crédito" },
+        { code: "D", label: "Cartão de Débito" },
+        { code: "P", label: "Pix" }
+      ];
+      const cashOutflows = getWeekCashOutflows(weekExpenses);
+      let grandNoFeeSum = 0, grandFees = 0, grandTips = 0;
+
+      const rowsHtml = methods.map(m => {
+        const filtered = sessions.filter(s => sessionTouchesMethod(s, m.code));
+        const count = filtered.length;
+        const rawNoFeeSum = sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, m.code), 0);
+        const isCashRow = m.code === "A";
+        const appliedCashOutflow = isCashRow ? Math.min(rawNoFeeSum, cashOutflows) : 0;
+        const displaySum = isCashRow ? Math.max(0, rawNoFeeSum - cashOutflows) : rawNoFeeSum;
+        const tipSum = sessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === m.code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
+
+        grandNoFeeSum += displaySum;
+        grandTips += tipSum;
+
+        const isExpanded = expandableMethods && activeExpandedCode === m.code;
+        const subDetails = [];
+        if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
+        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawNoFeeSum)} • Saídas: -${formatBRL(appliedCashOutflow)}`);
+        if (m.code !== "A" && count > 0) subDetails.push(`Acréscimo R$ 30 separado`);
+        if (expandableMethods) subDetails.push(`Toque p/ ver atendimentos (${count})`);
+
+        const rowAttrs = expandableMethods
+          ? `onclick="${toggleFnName}('${m.code}')" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isExpanded ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
+          : `class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs"`;
+
+        return `
+          <div ${rowAttrs}>
+            <div>
+              <span class="font-bold text-white">${m.label}</span>
+              <span class="text-neutral-400 ml-1.5">(${count}x)</span>
+              ${subDetails.length ? `<span class="block text-[10px] text-neutral-400 mt-0.5">${subDetails.join(" • ")}</span>` : ""}
+            </div>
+            <div class="text-right flex items-center gap-2">
+              <div>
+                <strong class="text-sm text-white">${formatBRL(displaySum)}</strong>
+                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após saídas" : "Valor + caixinha"}</span>
+              </div>
+              ${expandableMethods ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grandFees = sessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
+
+      return `
+        ${rowsHtml}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
+            <span class="block text-[10px] text-neutral-400">
+              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""} • Acréscimos R$ 30 fora: -${formatBRL(grandFees)}
+            </span>
+          </div>
+          <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
+        </div>
+      `;
+    }
+
+    function getMethodTitle(code) {
+      if (code === "A") return "Dinheiro (Espécie)";
+      if (code === "C") return "Cartão de Crédito";
+      if (code === "D") return "Cartão de Débito";
+      if (code === "P") return "Pix";
+      return "Lançamentos";
+    }
+
+    function buildMethodListHTML(methodSessions, code, isAllUnits) {
+      const label = getMethodTitle(code);
+      if (!methodSessions || methodSessions.length === 0) {
+        return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em ${label.toLowerCase()} neste ciclo.</p>`;
+      }
+      const methodNoFeeSum = methodSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, code), 0);
+      const methodTipsSum = methodSessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
+
+      const items = methodSessions.map((s, idx) => {
+        const therapistsLabel = escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist);
+        const parts = normalizePaymentParts(s);
+        const valueInMethod = getSessionAmountForMethod(s, code);
+        const tipVal = getSessionTipValue(s);
+        const tipInMethod = (tipVal > 0 && getSessionTipPayment(s) === code) ? tipVal : 0;
+
+        return `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">#${idx + 1}</span>
+                <span class="font-bold text-white">${therapistsLabel}</span>
+                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${escapeHtml(s.unit)}</span>` : ""}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
+              </div>
+              <p class="text-[11px] text-neutral-400">
+                ${formatDateWithWeekday(s.date)} às <span class="text-neutral-200">${escapeHtml(s.time)}</span> • <span class="text-neutral-200">${escapeHtml(s.service)}</span>
+                ${parts.length > 1 ? ` • <span class="text-neutral-300">${escapeHtml(getPaymentLabel(s))}</span>` : ""}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <strong class="text-sm text-white">${formatBRL(valueInMethod)}</strong>
+              ${tipInMethod > 0 ? `<span class="block text-[10px] text-neutral-400">Caixinha ${formatBRL(tipInMethod)}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-2">${items}</div>
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Massagem + Caixinha)</span>
+            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "lançamento" : "lançamentos"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}</span>
+          </div>
+          <strong class="text-base text-white">${formatBRL(methodNoFeeSum)}</strong>
+        </div>
+      `;
+    }
+
+    function buildServiceBreakdownHTML(sessions) {
+      if (sessions.length === 0) return `<p class="text-xs text-neutral-500 py-2">Nenhuma massagem registada neste ciclo.</p>`;
+      const map = {};
+      let totalClients = 0, totalMassagesAmount = 0;
+      sessions.forEach(s => {
+        const key = s.service || "Outros";
+        const massageVal = getSessionMassageValue(s);
+        if (!map[key]) map[key] = { count: 0, sum: 0 };
+        map[key].count += 1; map[key].sum += massageVal;
+        totalClients += 1; totalMassagesAmount += massageVal;
+      });
+      const sorted = Object.entries(map).sort((a, b) => b[1].count - a[1].count || b[1].sum - a[1].sum);
+      return `
+        ${sorted.map(([serviceName, stats]) => `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+            <div><span class="font-medium text-white">${escapeHtml(serviceName)}</span><span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">${stats.count}x</span></div>
+            <strong class="text-white">${formatBRL(stats.sum)}</strong>
+          </div>
+        `).join("")}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <div><span class="font-bold uppercase tracking-wider text-white">Total das Massagens</span><span class="block text-[10px] text-neutral-400">${totalClients} ${totalClients === 1 ? "massagem realizada" : "massagens realizadas"}</span></div>
+          <strong class="text-base text-white">${formatBRL(totalMassagesAmount)}</strong>
+        </div>
+      `;
+    }
+
+    function buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits) {
+      const cashGrossTotal = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+      const cashOutflowsTotal = getWeekCashOutflows(weekExpenses);
+      const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
+      const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
+      const weekDays = getWeekDaysList(week.startStr);
+
+      const daysRowsHtml = weekDays.map(dayStr => {
+        const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+        const dayOut = weekExpenses.filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale")).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const dayNetCash = Math.max(0, dayCashIn - dayOut);
+        const dayDeps = weekDeposits.filter(d => d.date === dayStr);
+        const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+
+        const photosButtonsHtml = dayDeps.map(d => d.receiptUrl
+          ? `<button onclick="openDepositReceiptViewer('${d.id}')" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-emerald-500/40 text-emerald-200 px-2.5 py-1 rounded-lg text-[11px] font-medium"><img src="${d.receiptUrl}" alt="Depósito" class="w-5 h-5 rounded object-cover border border-neutral-700" /><span>Ver foto (${formatBRL(d.amount)})${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""}</span></button>`
+          : `<span class="inline-flex items-center bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-1 rounded-lg text-[10px]">Depósito ${formatBRL(d.amount)}${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""} (sem foto)</span>`
+        ).join("");
+
+        return `
+          <div class="bg-black border border-neutral-800 rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
+                <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
+              </div>
+              <div class="text-right"><span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span><strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong></div>
+            </div>
+            ${photosButtonsHtml ? `<div class="flex items-center gap-2 flex-wrap pt-1 border-t border-neutral-900">${photosButtonsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas: ${formatBRL(cashAfterOutflows)}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span><strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong><span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registado" : "depósitos registados"}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span><strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong><span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span></div>
+        </div>
+        <div class="space-y-2 pt-1">${daysRowsHtml}</div>
+      `;
+    }
+
+    function buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits) {
+      const unitStaff = isAllUnits ? staffList : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
+      const rows = unitStaff.map(member => {
+        const unitLabel = member.unit || activeUnitFilter;
+        const mySessions = weekSessions.filter(s => (s.therapist === member.name || s.partner === member.name) && (!isAllUnits || !member.unit || s.unit === member.unit));
+        const count = mySessions.length;
+        const grossComm = mySessions.reduce((acc, s) => {
+          const comms = getSessionCommissions(s);
+          return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
+        }, 0);
+        const tipsMember = mySessions.reduce((acc, s) => s.partner ? acc + Number((s.therapist === member.name ? s.tip1 : s.partner === member.name ? s.tip2 : 0) ?? 0) : acc + (s.therapist === member.name ? Number(s.tip ?? s.tip1 ?? 0) : 0), 0);
+        const valesSum = weekExpenses.filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const deductionsSum = weekExpenses.filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const reembolsoSum = weekExpenses.filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const penalty = (!isStaffExemptForWeek(member, week.startStr) && count > 0 && count < 8) ? 110 : 0;
+        const uBruto = isAllUnits ? sumSessionsWithoutFee(weekSessions.filter(s => s.unit === unitLabel)) : sumSessionsWithoutFee(weekSessions);
+        const overrideObj = weekPrizeOverridesMap[`${unitLabel}_${week.startStr}`];
+        const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : calculateWeeklyPrize(uBruto);
+        const managerExtra = (!isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
+        const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum - deductionsSum + managerExtra);
+
+        const details = [`${count} ${count === 1 ? "atendimento" : "atendimentos"}`];
+        if (tipsMember > 0) details.push(`inclui ${formatBRL(tipsMember)} de caixinha`);
+        if (valesSum > 0) details.push(`desc. ${formatBRL(valesSum)} de vale`);
+        if (deductionsSum > 0) details.push(`desc. ${formatBRL(deductionsSum)} p/ clínica`);
+        if (reembolsoSum > 0) details.push(`+${formatBRL(reembolsoSum)} reembolso`);
+        if (penalty > 0) details.push(`-R$ 110 meta`);
+        if (managerExtra > 0) details.push(`+${formatBRL(managerExtra)} gerência/prêmio`);
+
+        return { name: member.name, unitLabel, totalPerson, detailsText: details.join(" • ") };
+      }).sort((a, b) => b.totalPerson - a.totalPerson);
+
+      if (rows.length === 0) return `<p class="text-xs text-neutral-500 py-2">Nenhuma terapeuta cadastrada.</p>`;
+      const grandTotal = rows.reduce((acc, r) => acc + r.totalPerson, 0);
+      return `
+        ${rows.map(r => `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap"><strong class="text-white text-sm">${escapeHtml(r.name)}</strong>${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(r.unitLabel)}</span>` : ""}</div>
+              <span class="text-[10px] text-neutral-400 block mt-0.5">${escapeHtml(r.detailsText)}</span>
+            </div>
+            <div class="text-right shrink-0"><strong class="text-sm text-white">${formatBRL(r.totalPerson)}</strong><span class="text-[10px] text-neutral-400 block">Total na semana</span></div>
+          </div>
+        `).join("")}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <span class="font-bold uppercase tracking-wider text-white">Total Soma da Equipe</span>
+          <strong class="text-base text-white">${formatBRL(grandTotal)}</strong>
+        </div>
+      `;
+    }
+
+    async function initSystem() {
+      document.getElementById("header-user-info").innerText = "Pronto para acesso";
+      document.getElementById("custom-week-date").value = getTodayStr();
+
+      onSnapshot(doc(db, "config", "geral"), (snap) => {
+        if (snap.exists()) {
+          appSettings = { ...appSettings, ...snap.data() };
+          document.getElementById("pinned-notice-text").innerText = appSettings.pinnedNotice;
+          document.getElementById("settings-owner-pin-input").value = appSettings.ownerPin || "9999";
+          if (currentUser) syncSettingsPinInputs();
+        } else {
+          setDoc(doc(db, "config", "geral"), appSettings).catch(() => {});
+        }
+      });
+
+      onSnapshot(collection(db, "semanas_fechadas"), (snap) => {
+        lockedWeeksMap = {};
+        snap.docs.forEach(d => { if (d.data().locked) lockedWeeksMap[d.id] = true; });
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(collection(db, "isencoes_semana"), (snap) => {
+        weekExemptionsMap = {};
+        snap.docs.forEach(d => { if (d.data().exempt) weekExemptionsMap[d.id] = true; });
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(collection(db, "premios_semana"), (snap) => {
+        weekPrizeOverridesMap = {};
+        snap.docs.forEach(d => { weekPrizeOverridesMap[d.id] = d.data(); });
+        if (currentUser) renderFinance();
+      });
+
+      onSnapshot(collection(db, "metas_individuais"), (snap) => {
+        personalGoalsMap = {};
+        snap.docs.forEach(d => {
+          const data = d.data();
+          if (data && data.therapistName && data.weekStart) {
+            personalGoalsMap[getPersonalGoalKey(data.unit || "Botafogo", data.weekStart, data.therapistName)] = data;
+          }
+        });
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(collection(db, "equipe"), async (snap) => {
+        if (snap.empty) {
+          for (const member of DEFAULT_STAFF) await addDoc(collection(db, "equipe"), member).catch(() => {});
+          return;
+        }
+        staffList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        populateStaffDropdowns();
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(query(collection(db, "atendimentos"), orderBy("date", "asc")), (snap) => {
+        sessionsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
+        expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) { renderAll(); renderFinance(); }
+      });
+
+      onSnapshot(query(collection(db, "depositos"), orderBy("date", "asc")), (snap) => {
+        depositsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) { renderAll(); renderFinance(); }
+      });
+    }
+
+    function syncSettingsPinInputs() {
+      const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      document.getElementById("unit-pin-label").innerText = `PIN Gerência (${targetUnit}):`;
+      document.getElementById("settings-pin-input").value = getUnitManagerPin(targetUnit);
+      document.getElementById("settings-owner-pin-input").value = appSettings.ownerPin || "9999";
+    }
+
+    function populateStaffDropdowns() {
+      const unitForDropdown = currentUser ? (activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter) : (document.getElementById("login-unit").value || "Botafogo");
+      const unitStaff = staffList.filter(s => !s.unit || s.unit === unitForDropdown);
+      const listToUse = unitStaff.length ? unitStaff : staffList;
+      const optionsHtml = listToUse.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+      document.getElementById("login-therapist-name").innerHTML = optionsHtml;
+      document.getElementById("sess-therapist").innerHTML = optionsHtml;
+      document.getElementById("sess-partner").innerHTML = `<option value="">Apenas 1 terapeuta (Voyeur)</option>` + optionsHtml;
+      document.getElementById("exp-therapist").innerHTML = optionsHtml;
+
+      document.getElementById("staff-management-list").innerHTML = listToUse.map(s => {
+        const currentPin = s.pin || "0000";
+        const badge = (s.type === 'gerente_isenta' || s.type === 'avulsa')
+          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-white text-black font-semibold">Isenta de Meta</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Meta 8 Clientes</span>`;
+        return `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
+            <div>
+              <span class="font-medium text-white">${escapeHtml(s.name)}</span><span class="ml-1.5">${badge}</span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">PIN de acesso: <strong class="text-white">${escapeHtml(currentPin)}</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="editStaffPin('${s.id}', '${escapeHtml(s.name)}', '${escapeHtml(currentPin)}')" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px]">PIN</button>
+              <button onclick="removeStaff('${s.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleLoginFields = () => {
+      const role = document.getElementById("login-role").value;
+      document.getElementById("login-unit-box").classList.toggle("hidden", role === "owner");
+      document.getElementById("therapist-select-box").classList.toggle("hidden", role !== "therapist");
+      document.getElementById("manager-pin-box").classList.toggle("hidden", role === "therapist");
+      const pinInput = document.getElementById("login-pin");
+      const pinLabel = document.getElementById("admin-pin-label");
+      if (role === "owner") {
+        pinLabel.innerText = "PIN Master da Diretoria / Dono";
+        pinInput.placeholder = "Digite o PIN Master (Padrão: 9999)";
+      } else {
+        pinLabel.innerText = "PIN da Gerência da Unidade";
+        pinInput.placeholder = "Digite o PIN da Unidade (Padrão: 1234)";
+      }
+    };
+
+    window.handleLogin = () => {
+      const role = document.getElementById("login-role").value;
+      const unit = document.getElementById("login-unit").value;
+      if (role === "owner") {
+        if (document.getElementById("login-pin").value.trim() !== String(appSettings.ownerPin || "9999").trim()) return alert("PIN Master da Diretoria incorreto.");
+        currentUser = { role: "owner", name: "Diretoria (Master)", unit: "ALL" };
+        activeUnitFilter = "ALL";
+      } else if (role === "manager") {
+        if (document.getElementById("login-pin").value.trim() !== getUnitManagerPin(unit)) return alert(`PIN da Gerência de ${unit} incorreto.`);
+        currentUser = { role: "manager", name: unit === "Botafogo" ? "Thaís (Gerência)" : `Gerência (${unit})`, unit };
+        activeUnitFilter = unit;
+      } else {
+        const name = document.getElementById("login-therapist-name").value;
+        const enteredPin = document.getElementById("login-therapist-pin").value.trim();
+        if (!name) return alert("Selecione o seu nome.");
+        const member = staffList.find(s => s.name === name && (!s.unit || s.unit === unit)) || staffList.find(s => s.name === name);
+        if (enteredPin !== String(member?.pin || "0000").trim()) return alert("PIN pessoal incorreto.");
+        currentUser = { role: "therapist", name, unit };
+        activeUnitFilter = unit;
+      }
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+
+      const isAdmin = isAdminRole(currentUser.role);
+      const isOwner = currentUser.role === "owner";
+      document.getElementById("header-unit-badge").classList.toggle("hidden", isOwner);
+      document.getElementById("header-unit-badge").innerText = unit;
+      document.getElementById("owner-unit-switcher").classList.toggle("hidden", !isOwner);
+      if (isOwner) document.getElementById("owner-unit-switcher").value = "ALL";
+      document.getElementById("header-user-info").innerText = currentUser.name;
+      document.getElementById("pinned-notice-banner").classList.toggle("hidden", isOwner);
+
+      const navExec = document.getElementById("nav-executive");
+      const navFinance = document.getElementById("nav-finance");
+      const navGrid = document.getElementById("bottom-nav-grid");
+      navExec.classList.toggle("hidden", !isOwner);
+      navExec.classList.toggle("flex", isOwner);
+      navFinance.classList.toggle("hidden", !isAdmin);
+      navFinance.classList.toggle("flex", isAdmin);
+      navGrid.classList.toggle("grid-cols-3", isAdmin);
+      navGrid.classList.toggle("grid-cols-2", !isAdmin);
+
+      document.getElementById("manager-notice-editor").classList.toggle("hidden", !isAdmin);
+      document.getElementById("manager-settings-box").classList.toggle("hidden", !isAdmin);
+      document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
+      document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
+
+      expandedMethodCode = null;
+      expandedFinanceMethodCode = null;
+      syncSettingsPinInputs();
+      populateStaffDropdowns();
+      renderAll();
+      switchTab(isOwner ? "executive" : "sessions");
+    };
 
     window.toggleSplitPaymentBox = () => {
       const enabled = document.getElementById("sess-split-enabled").checked;
       document.getElementById("single-payment-box").classList.toggle("hidden", enabled);
       document.getElementById("split-payment-box").classList.toggle("hidden", !enabled);
-      if (enabled && !document.getElementById("sess-pay1-amount").value) syncSplitRemaining();
+      if (enabled) {
+        const p1 = Number(document.getElementById("sess-pay1-amount").value || 0);
+        if (p1 === 0) syncSplitRemaining();
+      }
       updateSessionPreview();
     };
+
+    function getModalPaymentConfig() {
+      const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
+      const splitEnabled = document.getElementById("sess-split-enabled").checked;
+      if (!splitEnabled) {
+        const method = document.getElementById("sess-payment").value;
+        const cardFee = isCashPayment(method) ? 0 : 30;
+        return { splitEnabled: false, payment: method, parts: [], cardFee, partsSum: base, isValid: true };
+      }
+      const m1 = document.getElementById("sess-pay1-method").value;
+      const a1 = Math.max(0, Number(document.getElementById("sess-pay1-amount").value || 0));
+      const m2 = document.getElementById("sess-pay2-method").value;
+      const a2 = Math.max(0, Number(document.getElementById("sess-pay2-amount").value || 0));
+      const parts = [{ method: m1, amount: a1 }, { method: m2, amount: a2 }].filter(p => p.amount > 0);
+      const cardFee = hasNonCashMassagePart(parts, m1) ? 30 : 0;
+      const partsSum = parts.reduce((acc, p) => acc + p.amount, 0);
+      const matchesBase = Math.abs(partsSum - base) < 0.01;
+      const matchesCharged = cardFee > 0 && Math.abs(partsSum - (base + cardFee)) < 0.01;
+      return {
+        splitEnabled: true,
+        payment: parts[0]?.method || m1,
+        parts,
+        cardFee,
+        partsSum,
+        isValid: parts.length >= 2 && (matchesBase || matchesCharged)
+      };
+    }
 
     window.syncSplitRemaining = () => {
       if (!document.getElementById("sess-split-enabled").checked) return;
@@ -348,30 +1577,259 @@
       const target = base + cfg.cardFee;
       const p1 = Math.max(0, Number(document.getElementById("sess-pay1-amount").value || 0));
       const p2Input = document.getElementById("sess-pay2-amount");
-      if (document.activeElement !== p2Input && target >= p1) p2Input.value = (target - p1).toFixed(2);
+      if (document.activeElement !== p2Input && target >= p1) {
+        p2Input.value = (target - p1).toFixed(2);
+      }
+    };
+
+    window.savePersonalGoal = async (unitName, weekStartStr, therapistName) => {
+      if (!currentUser || currentUser.role !== "therapist") return;
+      const rawVal = document.getElementById("personal-goal-input")?.value.trim();
+      const docId = `${unitName || currentUser.unit || "Botafogo"}_${weekStartStr}_${therapistName}`;
+      if (!rawVal) return deleteDoc(doc(db, "metas_individuais", docId)).catch(() => {});
+      const parsed = Number(rawVal.replace(",", "."));
+      if (Number.isNaN(parsed) || parsed <= 0) return alert("Introduza um valor de meta válido.");
+      await setDoc(doc(db, "metas_individuais", docId), { unit: unitName, weekStart: weekStartStr, therapistName, targetAmount: parsed, updatedAt: Date.now() });
+    };
+
+    window.toggleMethodInlineDrawer = (code) => { expandedMethodCode = expandedMethodCode === code ? null : code; renderAll(); };
+    window.toggleFinanceMethodDrawer = (code) => { expandedFinanceMethodCode = expandedFinanceMethodCode === code ? null : code; renderFinance(); };
+    window.switchOwnerUnitView = () => { if (currentUser.role === "owner") { activeUnitFilter = document.getElementById("owner-unit-switcher").value; expandedMethodCode = null; expandedFinanceMethodCode = null; syncSettingsPinInputs(); populateStaffDropdowns(); renderAll(); } };
+    window.handleWeekChange = () => { document.getElementById("custom-week-date").classList.toggle("hidden", document.getElementById("week-selector").value !== "custom"); renderAll(); };
+
+    window.toggleWeekLock = async () => {
+      if (!isAdminRole(currentUser.role) || activeUnitFilter === "ALL") return alert("Selecione uma unidade específica no topo.");
+      const week = getSelectedWeekBounds();
+      const docId = `${activeUnitFilter}_${week.startStr}`;
+      const locked = isWeekLocked(activeUnitFilter, week.startStr);
+      if (!locked && !confirm(`Travar o ciclo ${week.label} (${activeUnitFilter})?`)) return;
+      if (locked && !confirm(`Reabrir o ciclo ${week.label} (${activeUnitFilter})?`)) return;
+      await setDoc(doc(db, "semanas_fechadas", docId), { unit: activeUnitFilter, weekStart: week.startStr, locked: !locked, updatedAt: Date.now() });
+    };
+
+    window.logout = () => {
+      currentUser = null;
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+    };
+
+    window.switchTab = (tabName) => {
+      ["executive", "sessions", "finance", "messages"].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.add("hidden");
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) { navBtn.classList.remove("text-white"); navBtn.classList.add("text-neutral-500"); }
+      });
+      document.getElementById(`tab-${tabName}`)?.classList.remove("hidden");
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) { activeNav.classList.remove("text-neutral-500"); activeNav.classList.add("text-white"); }
+    };
+
+    window.openSessionModal = (prefill = null) => {
+      const week = getSelectedWeekBounds();
+      const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      if (!isAdminRole(currentUser.role) && isWeekLocked(targetUnit, week.startStr)) return alert("Esta semana já foi encerrada pela Gerência.");
+
+      document.getElementById("sess-edit-id").value = "";
+      document.getElementById("session-modal-title").innerText = "Registar Atendimento";
+      document.getElementById("btn-save-session").innerText = "Confirmar Lançamento";
+      const therapistSelect = document.getElementById("sess-therapist");
+      document.getElementById("sess-date").value = prefill?.date || getTodayStr();
+      document.getElementById("sess-time").value = prefill?.time || new Date().toTimeString().slice(0, 5);
+      if (currentUser.role === "therapist") { therapistSelect.value = currentUser.name; therapistSelect.disabled = true; }
+      else { therapistSelect.disabled = false; if (prefill?.therapist) therapistSelect.value = prefill.therapist; }
+
+      document.getElementById("sess-room").value = prefill?.room || "Sala 1";
+      document.getElementById("sess-service").selectedIndex = 0;
+      document.getElementById("sess-partner").value = "";
+      document.getElementById("sess-payment").value = "A";
+      document.getElementById("sess-split-enabled").checked = false;
+      document.getElementById("sess-pay1-method").value = "D";
+      document.getElementById("sess-pay2-method").value = "A";
+      document.getElementById("sess-pay1-amount").value = "";
+      document.getElementById("sess-pay2-amount").value = "";
+      document.getElementById("single-payment-box").classList.remove("hidden");
+      document.getElementById("split-payment-box").classList.add("hidden");
+      document.getElementById("sess-tip-payment").value = "";
+      document.getElementById("sess-tip-payment-dual").value = "";
+      document.getElementById("sess-tip").value = "0";
+      document.getElementById("sess-tip1").value = "0";
+      document.getElementById("sess-tip2").value = "0";
+      document.getElementById("sess-client").value = prefill?.client || "";
+      handleServiceChange();
+      document.getElementById("session-modal").classList.remove("hidden");
+    };
+
+    window.openEditSessionModal = (sessionId) => {
+      if (!isAdminRole(currentUser.role)) return;
+      const s = sessionsList.find(item => item.id === sessionId);
+      if (!s) return;
+
+      document.getElementById("sess-edit-id").value = s.id;
+      document.getElementById("session-modal-title").innerText = `Editar Atendimento (${s.unit})`;
+      document.getElementById("btn-save-session").innerText = "Guardar Alterações";
+      const therapistSelect = document.getElementById("sess-therapist");
+      therapistSelect.disabled = false; therapistSelect.value = s.therapist;
+      document.getElementById("sess-date").value = s.date;
+      document.getElementById("sess-time").value = s.time;
+      document.getElementById("sess-room").value = s.room;
+
+      const serviceSelect = document.getElementById("sess-service");
+      serviceSelect.value = Array.from(serviceSelect.options).some(o => o.value === s.service) ? s.service : "Outro Valor / Promoção";
+      const mode = serviceSelect.options[serviceSelect.selectedIndex].dataset.mode;
+      document.getElementById("four-hands-partner-box").classList.toggle("hidden", mode !== "4maos");
+      document.getElementById("sess-partner").value = s.partner || "";
+      document.getElementById("sess-base-price").value = getSessionMassageValue(s);
+
+      const parts = normalizePaymentParts(s);
+      const isSplit = parts.length > 1;
+      document.getElementById("sess-split-enabled").checked = isSplit;
+      document.getElementById("single-payment-box").classList.toggle("hidden", isSplit);
+      document.getElementById("split-payment-box").classList.toggle("hidden", !isSplit);
+      document.getElementById("sess-payment").value = s.payment || "A";
+      document.getElementById("sess-pay1-method").value = parts[0]?.method || "D";
+      document.getElementById("sess-pay1-amount").value = parts[0]?.amount ?? "";
+      document.getElementById("sess-pay2-method").value = parts[1]?.method || "A";
+      document.getElementById("sess-pay2-amount").value = parts[1]?.amount ?? "";
+
+      const tipPayVal = (s.tipPayment && s.tipPayment !== s.payment) ? s.tipPayment : "";
+      document.getElementById("sess-tip-payment").value = tipPayVal;
+      document.getElementById("sess-tip-payment-dual").value = tipPayVal;
+      document.getElementById("sess-tip").value = s.tip ?? 0;
+      document.getElementById("sess-tip1").value = s.tip1 ?? s.tip ?? 0;
+      document.getElementById("sess-tip2").value = s.tip2 ?? 0;
+      document.getElementById("sess-client").value = s.client || "";
+
+      updateSessionPreview();
+      document.getElementById("session-modal").classList.remove("hidden");
+    };
+
+    window.openExpenseModal = () => {
+      document.getElementById("exp-type").value = "casa";
+      document.getElementById("exp-person-box").classList.add("hidden");
+      document.getElementById("exp-desc").value = "";
+      document.getElementById("exp-amount").value = "";
+      document.getElementById("exp-date").value = getTodayStr();
+      clearReceiptPhoto();
+      document.getElementById("expense-modal").classList.remove("hidden");
+    };
+
+    window.openDepositModal = (prefillDate = "", prefillAmount = "") => {
+      const week = getSelectedWeekBounds();
+      const today = getTodayStr();
+      document.getElementById("dep-date").value = prefillDate || ((today >= week.startStr && today <= week.endStr) ? today : week.startStr);
+      document.getElementById("dep-amount").value = prefillAmount !== "" && prefillAmount > 0 ? Number(prefillAmount).toFixed(2) : "";
+      document.getElementById("dep-note").value = "";
+      clearDepositReceiptPhoto();
+      document.getElementById("deposit-modal").classList.remove("hidden");
+    };
+
+    window.toggleExpensePersonBox = () => {
+      const type = document.getElementById("exp-type").value;
+      const box = document.getElementById("exp-person-box");
+      const label = document.getElementById("exp-person-label");
+      box.classList.toggle("hidden", type === "casa");
+      if (type === "reembolso") label.innerText = "Quem Pagou do Próprio Bolso (Para Reembolsar)?";
+      else if (type === "desconto_clinica") label.innerText = "De Qual Terapeuta Descontar (Fica p/ Clínica)?";
+      else if (type === "vale") label.innerText = "Qual Terapeuta Pegou o Vale (Para Descontar)?";
+    };
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let maxDim = 800, width = img.width, height = img.height;
+          if (width > height && width > maxDim) { height *= maxDim / width; width = maxDim; }
+          else if (height > maxDim) { width *= maxDim / height; height = maxDim; }
+          canvas.width = width; canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+          if (dataUrl.length > MAX_BASE64_CHARS) return alert("Imagem demasiado grande para guardar.");
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.handleReceiptUpload = (e) => { const f = e.target.files[0]; if (f) compressImageFile(f, url => { pendingReceiptBase64 = url; document.getElementById("exp-receipt-preview").src = url; document.getElementById("exp-receipt-preview-box").classList.remove("hidden"); }); };
+    window.clearReceiptPhoto = () => { pendingReceiptBase64 = ""; document.getElementById("exp-receipt-preview-box").classList.add("hidden"); };
+    window.handleDepositReceiptUpload = (e) => { const f = e.target.files[0]; if (f) compressImageFile(f, url => { pendingDepositReceiptBase64 = url; document.getElementById("dep-receipt-preview").src = url; document.getElementById("dep-receipt-preview-box").classList.remove("hidden"); }); };
+    window.clearDepositReceiptPhoto = () => { pendingDepositReceiptBase64 = ""; document.getElementById("dep-receipt-preview-box").classList.add("hidden"); };
+
+    window.saveDeposit = async () => {
+      const date = document.getElementById("dep-date").value;
+      const amount = Number(document.getElementById("dep-amount").value || 0);
+      if (!date || amount <= 0) return alert("Preencha data e valor do depósito.");
+      await addDoc(collection(db, "depositos"), {
+        unit: activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter,
+        date, amount, note: document.getElementById("dep-note").value.trim(),
+        receiptUrl: pendingDepositReceiptBase64 || "", createdBy: currentUser.name, createdAt: Date.now()
+      });
+      closeModal("deposit-modal");
+    };
+
+    window.deleteDeposit = async (id) => { if (confirm("Remover este registo de depósito?")) await deleteDoc(doc(db, "depositos", id)); };
+    window.openDepositReceiptViewer = (id) => { const d = depositsList.find(x => x.id === id); if (!d?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Depósito ${formatDateWithWeekday(d.date)} • ${formatBRL(d.amount)}`; document.getElementById("receipt-viewer-img").src = d.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    window.handleServiceChange = () => {
+      const sel = document.getElementById("sess-service");
+      const opt = sel.options[sel.selectedIndex];
+      const priceInput = document.getElementById("sess-base-price");
+      if (sel.value === "Outro Valor / Promoção") { priceInput.value = ""; priceInput.focus(); }
+      else priceInput.value = opt.dataset.price;
+      document.getElementById("four-hands-partner-box").classList.toggle("hidden", opt.dataset.mode !== "4maos");
+      syncSplitRemaining();
+      updateSessionPreview();
     };
 
     window.updateSessionPreview = () => {
       const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
-      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
-      const cfg = getModalPaymentConfig();
-      const statusEl = document.getElementById("split-payment-status");
-      if (cfg.splitEnabled) {
-        const expectedMin = base;
-        const expectedMax = base + cfg.cardFee;
-        if (cfg.isValid) {
+      const payCfg = getModalPaymentConfig();
+      const mode = document.getElementById("sess-service").options[document.getElementById("sess-service").selectedIndex].dataset.mode;
+      const therapist1 = document.getElementById("sess-therapist").value || "Terapeuta 1";
+      const partner = document.getElementById("sess-partner").value;
+      const isDual4Hands = mode === "4maos" && Boolean(partner);
+
+      document.getElementById("single-tip-box").classList.toggle("hidden", isDual4Hands);
+      document.getElementById("dual-tip-box").classList.toggle("hidden", !isDual4Hands);
+
+      let tip1 = 0, tip2 = 0;
+      if (isDual4Hands) {
+        document.getElementById("tip1-label").innerText = `Caixinha ${therapist1} (R$)`;
+        document.getElementById("tip2-label").innerText = `Caixinha ${partner} (R$)`;
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip1").value || 0));
+        tip2 = Math.max(0, Number(document.getElementById("sess-tip2").value || 0));
+      } else {
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
+      }
+
+      if (payCfg.splitEnabled) {
+        const statusEl = document.getElementById("split-payment-status");
+        if (payCfg.isValid) {
           statusEl.className = "text-[10px] text-emerald-400";
-          statusEl.innerText = `Soma conferida (${formatBRL(cfg.partsSum)}) • Base comissão: ${formatBRL(base)}${cfg.cardFee ? " • +R$ 30 cartão/Pix" : ""}`;
+          statusEl.innerText = `Soma conferida (${formatBRL(payCfg.partsSum)}) • Base comissão: ${formatBRL(base)}${payCfg.cardFee > 0 ? " • +R$ 30 cartão/Pix" : ""}`;
         } else {
           statusEl.className = "text-[10px] text-amber-300";
-          statusEl.innerText = cfg.cardFee > 0
-            ? `Soma atual: ${formatBRL(cfg.partsSum)} (informe ${formatBRL(expectedMin)} ou ${formatBRL(expectedMax)})`
-            : `Soma atual: ${formatBRL(cfg.partsSum)} (informe ${formatBRL(expectedMin)})`;
+          statusEl.innerText = payCfg.cardFee > 0
+            ? `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)} ou ${formatBRL(base + payCfg.cardFee)})`
+            : `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)})`;
         }
       }
-      document.getElementById("preview-base").innerText = formatBRL(base);
-      document.getElementById("preview-total-charged").innerText = formatBRL(base + cfg.cardFee + tip);
-      document.getElementById("preview-commission").innerText = formatBRL(base * 0.5 + tip);
+
+      const calc = computeSessionAmounts(base, payCfg, mode, partner, tip1, tip1, tip2);
+      document.getElementById("preview-base").innerText = formatBRL(calc.basePrice);
+      document.getElementById("preview-total-charged").innerText = calc.cardFee === 0
+        ? (calc.tip > 0 ? `${formatBRL(calc.totalCharged)} (inclui ${formatBRL(calc.tip)} caixinha)` : formatBRL(calc.totalCharged))
+        : `${formatBRL(calc.totalCharged)} (+R$ 30${calc.tip > 0 ? ` + ${formatBRL(calc.tip)} caixinha` : ""})`;
+
+      document.getElementById("preview-commission").innerText = isDual4Hands
+        ? (calc.comm1 === calc.comm2 ? `${formatBRL(calc.comm1)} cada terapeuta (÷3${calc.tip > 0 ? " + caixinha" : ""})` : `${therapist1}: ${formatBRL(calc.comm1)} • ${partner}: ${formatBRL(calc.comm2)}`)
+        : `${formatBRL(calc.comm1)} (50%${calc.tip > 0 ? " + caixinha" : ""})`;
     };
 
     window.saveSession = async () => {
@@ -380,113 +1838,370 @@
       const time = document.getElementById("sess-time").value;
       const therapist = currentUser.role === "therapist" ? currentUser.name : document.getElementById("sess-therapist").value;
       const room = document.getElementById("sess-room").value;
-      const service = document.getElementById("sess-service").value;
-      const partner = document.getElementById("sess-partner").value || "";
+      const sel = document.getElementById("sess-service");
+      const service = sel.value;
+      const mode = sel.options[sel.selectedIndex].dataset.mode;
+      const partner = mode === "4maos" ? document.getElementById("sess-partner").value : "";
       const basePrice = Number(document.getElementById("sess-base-price").value || 0);
-      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
-      const cfg = getModalPaymentConfig();
+      const payCfg = getModalPaymentConfig();
       const client = document.getElementById("sess-client").value.trim();
 
       if (!date || !time || !therapist || basePrice <= 0) return alert("Preencha data, horário, terapeuta e valor válido.");
-      if (cfg.splitEnabled && !cfg.isValid) {
-        return alert(`No pagamento misto, informe as 2 partes somando ${formatBRL(basePrice)}${cfg.cardFee > 0 ? ` ou ${formatBRL(basePrice + cfg.cardFee)}` : ""}.`);
+      if (partner && partner === therapist) return alert("A segunda terapeuta deve ser diferente da primeira.");
+
+      if (payCfg.splitEnabled && !payCfg.isValid) {
+        return alert(
+          payCfg.cardFee > 0
+            ? `No pagamento misto, informe as 2 partes somando ${formatBRL(basePrice)} ou ${formatBRL(basePrice + payCfg.cardFee)}.`
+            : `No pagamento misto, informe as 2 partes somando exatamente ${formatBRL(basePrice)}.`
+        );
       }
 
+      const [y, m, d] = date.split("-").map(Number);
+      const sessionWeek = getWeekBoundsForDate(new Date(y, m - 1, d));
+      const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      if (!isAdminRole(currentUser.role) && isWeekLocked(targetUnit, sessionWeek.startStr)) return alert("A semana dessa data já foi encerrada.");
+
+      const tipPaymentRaw = (mode === "4maos" && partner) ? document.getElementById("sess-tip-payment-dual").value : document.getElementById("sess-tip-payment").value;
+      const tipPayment = tipPaymentRaw || payCfg.payment;
+      const calc = computeSessionAmounts(basePrice, payCfg, mode, partner, Number(document.getElementById("sess-tip").value || 0), Number(document.getElementById("sess-tip1").value || 0), Number(document.getElementById("sess-tip2").value || 0));
+
       const payload = {
-        date, time, therapist, partner, room, service, client,
-        basePrice, cardFee: cfg.cardFee, tip,
-        tipPayment: document.getElementById("sess-tip-payment").value || cfg.payment,
-        totalCharged: basePrice + cfg.cardFee + tip,
-        payment: cfg.payment,
-        paymentParts: cfg.splitEnabled ? cfg.parts : null
+        date, time, therapist, partner, room, service,
+        basePrice: calc.basePrice, cardFee: calc.cardFee, serviceAmount: calc.serviceAmount,
+        tip: calc.tip, tip1: calc.tip1, tip2: calc.tip2, tipPayment,
+        totalCharged: calc.totalCharged, comm1: calc.comm1, comm2: calc.comm2, houseShare: calc.houseShare,
+        payment: payCfg.payment,
+        paymentParts: payCfg.splitEnabled ? payCfg.parts : null,
+        client
       };
 
-      if (editId) await updateDoc(doc(db, "atendimentos", editId), { ...payload, updatedAt: Date.now() });
-      else await addDoc(collection(db, "atendimentos"), { ...payload, unit: activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter, createdAt: Date.now() });
+      if (editId) await updateDoc(doc(db, "atendimentos", editId), { ...payload, updatedAt: Date.now(), updatedBy: currentUser.name });
+      else await addDoc(collection(db, "atendimentos"), { ...payload, unit: targetUnit, createdAt: Date.now() });
       closeModal("session-modal");
     };
 
-    window.openSessionModal = (prefill = null) => {
-      document.getElementById("sess-edit-id").value = "";
-      document.getElementById("sess-date").value = prefill?.date || getTodayStr();
-      document.getElementById("sess-time").value = new Date().toTimeString().slice(0, 5);
-      document.getElementById("sess-service").value = "Mútua Nuru";
-      handleServiceChange();
-      document.getElementById("sess-split-enabled").checked = false;
-      toggleSplitPaymentBox();
-      document.getElementById("session-modal").classList.remove("hidden");
+    window.deleteSession = async (id) => { if (confirm("Deseja realmente excluir este lançamento?")) await deleteDoc(doc(db, "atendimentos", id)); };
+
+    window.saveExpense = async () => {
+      const type = document.getElementById("exp-type").value;
+      const therapist = (type === "vale" || type === "reembolso" || type === "desconto_clinica") ? document.getElementById("exp-therapist").value : "";
+      const rawDesc = document.getElementById("exp-desc").value.trim();
+      const amount = Number(document.getElementById("exp-amount").value || 0);
+      const date = document.getElementById("exp-date").value;
+      if (!date || amount <= 0) return alert("Preencha data e valor.");
+      let desc = rawDesc;
+      if (type === "vale") desc = `Vale ${therapist}${rawDesc ? ` — ${rawDesc}` : ""}`;
+      else if (type === "reembolso") desc = `${rawDesc} (Pago por ${therapist})`;
+      else if (type === "desconto_clinica") desc = rawDesc ? `${rawDesc} (Desc. ${therapist} p/ clínica)` : `Desconto ${therapist} p/ clínica`;
+      await addDoc(collection(db, "despesas"), { unit: activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter, type, therapist, desc, amount, date, receiptUrl: pendingReceiptBase64 || "", createdAt: Date.now() });
+      closeModal("expense-modal");
     };
 
-    window.handleServiceChange = () => {
-      const opt = document.getElementById("sess-service").selectedOptions[0];
-      if (opt.dataset.price) document.getElementById("sess-base-price").value = opt.dataset.price;
-      syncSplitRemaining();
-      updateSessionPreview();
-    };
+    window.deleteExpense = async (id) => { if (confirm("Remover lançamento?")) await deleteDoc(doc(db, "despesas", id)); };
+    window.updatePinnedNotice = async () => { const text = document.getElementById("msg-input").value.trim(); if (!text) return; await setDoc(doc(db, "config", "geral"), { ...appSettings, pinnedNotice: text }); document.getElementById("msg-input").value = ""; };
+    window.addStaffMember = async () => { const name = document.getElementById("new-staff-name").value.trim(); const pin = document.getElementById("new-staff-pin").value.trim() || "0000"; if (!name || pin.length < 4) return; await addDoc(collection(db, "equipe"), { name, type: document.getElementById("new-staff-type").value, pin, unit: activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter }); document.getElementById("new-staff-name").value = ""; document.getElementById("new-staff-pin").value = ""; };
+    window.editStaffPin = async (id, name, cur) => { const p = prompt(`Novo PIN para ${name}:`, cur); if (p && p.trim().length >= 4) await updateDoc(doc(db, "equipe", id), { pin: p.trim() }); };
+    window.removeStaff = async (id) => { if (confirm("Remover integrante?")) await deleteDoc(doc(db, "equipe", id)); };
+    window.saveNewUnitPin = async () => { const p = document.getElementById("settings-pin-input").value.trim(); const u = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter; if (p.length < 4) return; const unitPins = { ...(appSettings.unitPins || {}), [u]: p }; await setDoc(doc(db, "config", "geral"), { ...appSettings, unitPins, ...(u === "Botafogo" ? { pin: p } : {}) }); };
+    window.saveNewOwnerPin = async () => { const p = document.getElementById("settings-owner-pin-input").value.trim(); if (p.length >= 4) await setDoc(doc(db, "config", "geral"), { ...appSettings, ownerPin: p }); };
 
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-    window.toggleLoginFields = () => {
-      const r = document.getElementById("login-role").value;
-      document.getElementById("login-unit-box").classList.toggle("hidden", r === "owner");
-      document.getElementById("therapist-select-box").classList.toggle("hidden", r !== "therapist");
-      document.getElementById("manager-pin-box").classList.toggle("hidden", r === "therapist");
-    };
-    window.handleLogin = () => {
-      const role = document.getElementById("login-role").value;
-      const unit = document.getElementById("login-unit").value;
-      currentUser = role === "owner" ? { role: "owner", name: "Diretoria", unit: "ALL" } : { role, name: role === "manager" ? "Gerência" : document.getElementById("login-therapist-name").value, unit };
-      activeUnitFilter = role === "owner" ? "ALL" : unit;
-      document.getElementById("login-screen").classList.add("hidden");
-      document.getElementById("app-screen").classList.remove("hidden");
-      document.getElementById("bottom-nav").classList.remove("hidden");
-      document.getElementById("btn-logout").classList.remove("hidden");
-      document.getElementById("header-unit-badge").innerText = activeUnitFilter;
-      document.getElementById("header-user-info").innerText = currentUser.name;
-      renderAll();
-    };
-    window.logout = () => location.reload();
-    window.switchTab = (t) => {
-      document.getElementById("tab-sessions").classList.toggle("hidden", t !== "sessions");
-      document.getElementById("tab-finance").classList.toggle("hidden", t !== "finance");
-    };
-    window.handleWeekChange = () => {
-      document.getElementById("custom-week-date").classList.toggle("hidden", document.getElementById("week-selector").value !== "custom");
-      renderAll();
-    };
-    window.switchOwnerUnitView = () => { activeUnitFilter = document.getElementById("owner-unit-switcher").value; renderAll(); };
-    window.exportCSV = () => {
-      const rows = ["Data;Terapeuta;Servico;Pagamento;Base;Taxa;Total;Dinheiro;Debito;Credito;Pix"];
-      sessionsList.forEach(s => rows.push([s.date, s.therapist, s.service, getPaymentLabel(s), getSessionMassageValue(s), s.cardFee || 0, s.totalCharged || 0, getSessionAmountForMethod(s, "A"), getSessionAmountForMethod(s, "D"), getSessionAmountForMethod(s, "C"), getSessionAmountForMethod(s, "P")].join(";")));
-      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Life_Fechamento.csv"; a.click();
-    };
+    function sortSessionsChronologically(list) {
+      return [...list].sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || "") || ((a.createdAt || 0) - (b.createdAt || 0)));
+    }
 
     function renderAll() {
       const week = getSelectedWeekBounds();
       document.getElementById("week-range-label").innerText = week.label;
-      const list = sessionsList.filter(s => (activeUnitFilter === "ALL" || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr);
-      const totalBase = list.reduce((a, s) => a + getSessionMassageValue(s), 0);
-      document.getElementById("kpi-container").innerHTML = `<div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana (Base)</p><p class="text-lg font-bold">${formatBRL(totalBase)}</p></div>`;
-      document.getElementById("sessions-list").innerHTML = list.map(s => `<div class="glass-card rounded-xl p-3 flex justify-between text-xs"><div><strong>${s.therapist}</strong> • ${s.service}<br><span class="text-neutral-400">${getPaymentLabel(s)}</span></div><strong>${formatBRL(getSessionMassageValue(s))}</strong></div>`).join("") || `<p class="text-xs text-neutral-500">Sem atendimentos no ciclo.</p>`;
-      const methods = ["A", "D", "C", "P"];
-      document.getElementById("finance-payment-breakdown").innerHTML = methods.map(m => `<div class="flex justify-between text-xs"><span>${m}</span><strong>${formatBRL(list.reduce((a, s) => a + getSessionAmountForMethod(s, m), 0))}</strong></div>`).join("");
+      const isAdmin = isAdminRole(currentUser.role);
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const locked = isWeekLocked(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
+      document.getElementById("week-lock-badge").classList.toggle("hidden", !locked);
+      if (document.getElementById("btn-toggle-week-lock")) document.getElementById("btn-toggle-week-lock").innerText = locked ? "🔓 Reabrir Semana" : "🔒 Travar Semana";
+      const btnNew = document.getElementById("btn-new-session");
+      btnNew.classList.toggle("opacity-50", !isAdmin && locked);
+      btnNew.innerText = (!isAdmin && locked) ? "🔒 Semana Encerrada" : "+ Novo Atendimento";
+
+      const unitSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr));
+      const unitExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
+      const unitDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
+
+      if (currentUser.role === "owner") renderExecutiveDashboard(week, unitSessions, unitExpenses, unitDeposits);
+      renderAuditAlerts(unitSessions);
+      renderSessionsAndKPIs(week, unitSessions, unitExpenses);
+      renderFinance();
     }
 
-    onSnapshot(collection(db, "equipe"), (snap) => {
-      staffList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const opts = staffList.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
-      document.getElementById("login-therapist-name").innerHTML = opts;
-      document.getElementById("sess-therapist").innerHTML = opts;
-      document.getElementById("sess-partner").innerHTML = `<option value="">Sem parceira</option>` + opts;
-    });
-    onSnapshot(query(collection(db, "atendimentos"), orderBy("date", "asc")), (snap) => {
-      sessionsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (currentUser) renderAll();
-    });
-    onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
-      expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (currentUser) renderAll();
-    });
+    function renderExecutiveDashboard(week, weekSessions, weekExpenses = [], weekDeposits = []) {
+      const isAllUnits = activeUnitFilter === "ALL";
+      const scopeLabel = isAllUnits ? "Todas as Unidades" : `Unidade ${escapeHtml(activeUnitFilter)}`;
+      document.getElementById("exec-subtitle").innerText = isAllUnits ? `Ciclo ${week.label} • Todas as 10 unidades` : `Ciclo ${week.label} • ${activeUnitFilter}`;
+      const weekMassagesTotal = sumSessionsWithoutFee(weekSessions);
+      const count = weekSessions.length;
+      const totalForClinic = isAllUnits
+        ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
+        : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+
+      document.getElementById("exec-kpis-box").innerHTML = `
+        <div class="hero-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div><p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold">Total para a Clínica • ${scopeLabel}</p><p class="text-2xl sm:text-3xl font-bold text-white mt-1">${formatBRL(totalForClinic)}</p><p class="text-[11px] text-neutral-400 mt-0.5">O que sobra para a clínica na semana após acertos, despesas e prémios</p></div>
+            <div class="text-right"><span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-bold">${count} ${count === 1 ? "Atendimento" : "Atendimentos"}</span></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-neutral-800/90">
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p></div>
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(totalForClinic)}</p></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("exec-cash-deposits-box").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits);
+      document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, { expandableMethods: true, activeExpandedCode: expandedMethodCode, toggleFnName: "toggleMethodInlineDrawer", weekExpenses });
+
+      const inlineDrawer = document.getElementById("exec-method-inline-drawer");
+      if (expandedMethodCode) {
+        const drawerSessions = weekSessions.filter(s => sessionTouchesMethod(s, expandedMethodCode));
+        inlineDrawer.classList.remove("hidden");
+        inlineDrawer.innerHTML = `<div class="flex items-center justify-between border-b border-neutral-800 pb-2"><h4 class="text-xs uppercase tracking-wider text-white font-semibold">${getMethodTitle(expandedMethodCode)} — ${scopeLabel}</h4><button onclick="toggleMethodInlineDrawer('${expandedMethodCode}')" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button></div>${buildMethodListHTML(drawerSessions, expandedMethodCode, isAllUnits)}`;
+      } else { inlineDrawer.classList.add("hidden"); inlineDrawer.innerHTML = ""; }
+
+      document.getElementById("exec-therapists-breakdown").innerHTML = buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits);
+      document.getElementById("exec-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
+
+      const unitsCard = document.getElementById("exec-units-card");
+      if (isAllUnits) {
+        unitsCard.classList.remove("hidden");
+        const unitStats = ALL_UNITS.map(uName => {
+          const uSess = weekSessions.filter(s => s.unit === uName);
+          const uExp = weekExpenses.filter(e => e.unit === uName);
+          const uDep = weekDeposits.filter(d => d.unit === uName);
+          const uWeekSum = sumSessionsWithoutFee(uSess);
+          const uClinicTotal = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
+          const uExpectedDep = Math.max(0, uSess.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0) - getWeekCashOutflows(uExp));
+          const uPendingDep = Math.max(0, uExpectedDep - uDep.reduce((acc, d) => acc + Number(d.amount || 0), 0));
+          return { name: uName, count: uSess.length, weekSum: uWeekSum, clinicTotal: uClinicTotal, expectedDep: uExpectedDep, pendingDep: uPendingDep };
+        }).sort((a, b) => b.weekSum - a.weekSum);
+        const maxSum = Math.max(1, ...unitStats.map(u => u.weekSum));
+        document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => `
+          <div class="bg-black/80 border border-neutral-800/90 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-start justify-between gap-2 text-xs">
+              <div><span class="text-neutral-500 font-semibold">#${idx + 1}</span> <span class="font-bold text-white text-sm">${escapeHtml(u.name)}</span> <span class="text-[11px] text-neutral-400">• ${u.count}</span></div>
+              <div class="text-right"><strong class="text-sm text-white block">Semana: ${formatBRL(u.weekSum)}</strong><span class="text-[10px] text-neutral-400">Clínica: ${formatBRL(u.clinicTotal)}</span></div>
+            </div>
+            <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden"><div class="bg-white h-1.5 rounded-full" style="width: ${u.weekSum > 0 ? Math.max(4, Math.round((u.weekSum / maxSum) * 100)) : 0}%"></div></div>
+          </div>
+        `).join("");
+      } else unitsCard.classList.add("hidden");
+    }
+
+    function renderTherapistMonthComparison(week) {
+      const box = document.getElementById("therapist-month-comparison-box");
+      if (!currentUser || currentUser.role !== "therapist") { box.classList.add("hidden"); return; }
+      const monthBounds = getMonthBoundsForDateStr(week.startStr);
+      const myMonthSessions = sessionsList.filter(s => s.unit === currentUser.unit && s.date >= monthBounds.startStr && s.date <= monthBounds.endStr && (s.therapist === currentUser.name || s.partner === currentUser.name));
+      const sumMyEarnings = (list) => list.reduce((acc, s) => acc + (s.therapist === currentUser.name ? getSessionCommissions(s).comm1 : s.partner === currentUser.name ? getSessionCommissions(s).comm2 : 0), 0);
+      const curGross = sumMyEarnings(myMonthSessions);
+      const curDeductions = getTherapistDeductionForRange(currentUser.unit, currentUser.name, monthBounds.startStr, monthBounds.endStr);
+      const curNet = getValorLiquidoSemana(curGross, curDeductions);
+      const monthWeeks = getMonthWeeksList(monthBounds.startStr, monthBounds.endStr);
+      const weekData = monthWeeks.map(mw => {
+        const wSess = myMonthSessions.filter(s => s.date >= mw.startStr && s.date <= mw.endStr);
+        const wGross = sumMyEarnings(wSess);
+        const wDed = getTherapistDeductionForRange(currentUser.unit, currentUser.name, mw.startStr, mw.endStr);
+        return { label: mw.label, startStr: mw.startStr, count: wSess.length, net: getValorLiquidoSemana(wGross, wDed) };
+      });
+      const maxNet = Math.max(1, ...weekData.map(w => w.net));
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2"><h3 class="text-xs uppercase tracking-wider text-white font-semibold">Meu Mês • Comparativo</h3><span class="text-[10px] text-neutral-400">${escapeHtml(monthBounds.currentLabel)}</span></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Atendimentos no Mês</p><p class="text-lg font-bold text-white mt-0.5">${myMonthSessions.length}</p></div>
+            <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Acumulado Líquido (Mês)</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(curNet)}</p></div>
+          </div>
+          <div class="space-y-2">
+            ${weekData.map(w => `<div class="space-y-1"><div class="flex justify-between text-[11px]"><span>${escapeHtml(w.label)}</span><span>${w.count}x • ${formatBRL(w.net)}</span></div><div class="w-full bg-neutral-900 rounded-full h-1.5"><div class="${w.startStr === week.startStr ? 'bg-white' : 'bg-neutral-500'} h-1.5 rounded-full" style="width:${w.net > 0 ? Math.max(10, Math.round((w.net / maxNet) * 100)) : 0}%"></div></div></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAuditAlerts(weekSessions) {
+      const box = document.getElementById("audit-alerts-box");
+      if (currentUser.role !== "manager" || activeUnitFilter === "ALL") { box.classList.add("hidden"); return; }
+      const week = getSelectedWeekBounds();
+      const alerts = [];
+      const seen = {};
+      weekSessions.forEach(s => { const k = `${s.date}_${s.time}_${s.room}`; if (seen[k]) alerts.push(`Conflito de Sala: ${escapeHtml(s.room)} em ${formatDateWithWeekday(s.date)} às ${escapeHtml(s.time)}.`); seen[k] = true; });
+      staffList.filter(s => !s.unit || s.unit === activeUnitFilter).forEach(m => {
+        if (isStaffExemptForWeek(m, week.startStr)) return;
+        const c = weekSessions.filter(s => s.therapist === m.name || s.partner === m.name).length;
+        if (c >= 6 && c < 8) alerts.push(`Alerta de Meta: ${escapeHtml(m.name)} com ${c}/8 atendimentos.`);
+      });
+      box.classList.toggle("hidden", alerts.length === 0);
+      box.innerHTML = alerts.map(a => `<div class="bg-neutral-900 border border-white/40 rounded-xl px-3.5 py-2.5 text-xs">⚠ ${a}</div>`).join("");
+    }
+
+    function renderSessionsAndKPIs(week, weekSessions, weekExpenses = []) {
+      const isAdmin = isAdminRole(currentUser.role);
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const visibleSessions = isAdmin ? weekSessions : weekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
+      const kpiContainer = document.getElementById("kpi-container");
+
+      if (isAdmin) {
+        const weekBrutoTotal = sumSessionsWithoutFee(weekSessions);
+        const totalForClinic = isAllUnits
+          ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
+          : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+        kpiContainer.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(weekSessions, weekExpenses))}</p></div>
+            <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p></div>
+            <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p></div>
+          </div>
+        `;
+      } else {
+        const myCount = visibleSessions.length;
+        const grossComm = visibleSessions.reduce((acc, s) => acc + (s.therapist === currentUser.name ? getSessionCommissions(s).comm1 : getSessionCommissions(s).comm2), 0);
+        const myExpenses = expensesList.filter(e => e.unit === currentUser.unit && e.therapist === currentUser.name && e.date >= week.startStr && e.date <= week.endStr);
+        const myVales = myExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const myDeductions = myExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const isExempt = isStaffExemptForWeek(staffList.find(m => m.name === currentUser.name), week.startStr);
+        const penalty = (!isExempt && myCount > 0 && myCount < 8) ? 110 : 0;
+        const valorLiquidoSemana = getValorLiquidoSemana(grossComm, myDeductions);
+        const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales);
+        const goalTarget = getPersonalGoalTarget(currentUser.unit || "Botafogo", week.startStr, currentUser.name);
+
+        kpiContainer.innerHTML = `
+          <div class="glass-card-elevated rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Meta Semanal (8 Clientes)</p><p class="text-xl font-bold text-white mt-0.5">${isExempt ? myCount : `${myCount} / 8`}</p></div>
+              <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber</p><p class="text-xl font-bold text-white mt-0.5">${formatBRL(netToReceive)}</p></div>
+            </div>
+            <div class="bg-black border border-neutral-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-neutral-300">Minha Meta (R$):</span>
+              <div class="flex items-center gap-1.5">
+                <input id="personal-goal-input" type="number" min="0" step="50" value="${goalTarget || ""}" onchange="savePersonalGoal('${escapeHtml(currentUser.unit)}', '${week.startStr}', '${escapeHtml(currentUser.name)}')" class="w-28 rounded-lg px-2.5 py-1.5 text-xs" />
+                <button type="button" onclick="savePersonalGoal('${escapeHtml(currentUser.unit)}', '${week.startStr}', '${escapeHtml(currentUser.name)}')" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">Guardar Meta</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderTherapistMonthComparison(week);
+
+      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr).map(dayStr => {
+        const daySessions = visibleSessions.filter(s => s.date === dayStr);
+        const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+        const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
+        const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
+        const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
+        const dayCash = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+        const canAddOnDay = isAdmin || !isWeekLocked(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
+
+        const itemsHtml = daySessions.length ? daySessions.map((s, idx) => {
+          const comms = getSessionCommissions(s);
+          const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
+          const displayValue = isAdmin ? formatBRL(getSessionValueWithoutFee(s)) : formatBRL(myComm);
+          return `
+            <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">${idx + 1}ª</span>
+                  <span class="text-xs font-bold text-white">${escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${escapeHtml(getPaymentLabel(s))}</span>
+                </div>
+                <p class="text-xs text-neutral-400"><span class="text-neutral-200">${escapeHtml(s.time)}</span> • <span class="text-neutral-200">${escapeHtml(s.service)}</span>${s.client ? ` • ${escapeHtml(s.client)}` : ""}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-white">${displayValue}</p>
+                ${isAdmin ? `<div class="flex items-center justify-end gap-2 mt-1"><button onclick="openEditSessionModal('${s.id}')" class="text-[10px] text-neutral-300 hover:text-white underline">Editar</button><button onclick="deleteSession('${s.id}')" class="text-[10px] text-neutral-500 hover:text-red-400">Excluir</button></div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("") : `<p class="text-xs text-neutral-500 py-1">Nenhuma massagem neste dia.</p>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap border-b border-neutral-800 pb-2">
+              <div class="flex items-center gap-2"><span class="text-xs font-bold uppercase tracking-wider text-white">${formatFullDayCardTitle(dayStr)}</span><span class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">${daySessions.length}</span></div>
+              <div class="flex items-center gap-2.5">
+                ${isAdmin ? `<div class="text-right"><span class="text-xs font-bold text-white">Semana Dia: ${formatBRL(dayMassageSum)}</span><span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din ${formatBRL(dayCash)}</span></div>` : ""}
+                ${canAddOnDay ? `<button onclick="openSessionModal({ date: '${dayStr}' })" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] uppercase">+ Atendimento</button>` : ""}
+              </div>
+            </div>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFinance() {
+      if (!currentUser || !isAdminRole(currentUser.role)) return;
+      const week = getSelectedWeekBounds();
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr));
+      const weekExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
+      const weekDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
+
+      document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, { expandableMethods: true, activeExpandedCode: expandedFinanceMethodCode, toggleFnName: "toggleFinanceMethodDrawer", weekExpenses });
+      const finDrawer = document.getElementById("finance-method-inline-drawer");
+      if (expandedFinanceMethodCode) {
+        finDrawer.classList.remove("hidden");
+        finDrawer.innerHTML = `<div class="flex items-center justify-between border-b border-neutral-800 pb-2"><h4 class="text-xs uppercase tracking-wider text-white font-semibold">Lista — ${getMethodTitle(expandedFinanceMethodCode)}</h4><button onclick="toggleFinanceMethodDrawer('${expandedFinanceMethodCode}')" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button></div>${buildMethodListHTML(weekSessions.filter(s => sessionTouchesMethod(s, expandedFinanceMethodCode)), expandedFinanceMethodCode, isAllUnits)}`;
+      } else { finDrawer.classList.add("hidden"); finDrawer.innerHTML = ""; }
+
+      document.getElementById("cash-deposits-daily-list").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits);
+      document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
+      document.getElementById("team-payroll-list").innerHTML = buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits);
+
+      const weekBruto = sumSessionsWithoutFee(weekSessions);
+      const finalHouseBalance = isAllUnits
+        ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
+        : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+
+      document.getElementById("finance-summary-card").innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL SEMANA</span><strong class="text-base text-white">${formatBRL(weekBruto)}</strong></div>
+          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL PARA A CLÍNICA</span><strong class="text-base text-white">${formatBRL(finalHouseBalance)}</strong></div>
+        </div>
+      `;
+
+      document.getElementById("expenses-list").innerHTML = weekExpenses.length
+        ? weekExpenses.map(e => `<div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs"><span>${escapeHtml(e.desc)}</span><div class="flex items-center gap-2"><strong class="text-white">${formatBRL(e.amount)}</strong><button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button></div></div>`).join("")
+        : `<p class="text-xs text-neutral-500">Nenhuma despesa neste ciclo.</p>`;
+    }
+
+    window.exportCSV = () => {
+      const week = getSelectedWeekBounds();
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
+      const rows = [headers.map(escapeCsvCell).join(";")];
+      sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)).forEach(s => {
+        const massageVal = getSessionMassageValue(s);
+        const tipVal = getSessionTipValue(s);
+        const fee = getSessionCardFee(s);
+        rows.push([
+          s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.client || "",
+          getPaymentLabel(s), getSessionTipPayment(s),
+          massageVal.toFixed(2).replace(".", ","), tipVal.toFixed(2).replace(".", ","),
+          (massageVal + tipVal).toFixed(2).replace(".", ","), fee.toFixed(2).replace(".", ","),
+          getSessionTotalCharged(s).toFixed(2).replace(".", ","), getSessionHouseShare(s).toFixed(2).replace(".", ",")
+        ].map(escapeCsvCell).join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `Life_Fechamento_${activeUnitFilter}_${week.startStr}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    document.getElementById("login-unit").addEventListener("change", populateStaffDropdowns);
+    initSystem();
   </script>
 </body>
 </html>
