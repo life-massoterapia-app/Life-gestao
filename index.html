@@ -814,12 +814,16 @@
       return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
     }
 
+    // Remove domingo (0) e sábado (6) para terapeutas, gerência e dono
     function getWeekDaysList(startStr) {
       const [y, m, d] = startStr.split("-").map(Number);
       const days = [];
       for (let i = 0; i < 7; i++) {
         const dt = new Date(y, m - 1, d + i, 12, 0, 0);
-        if (dt.getDay() !== 0) days.push(toLocalDateStr(dt));
+        const dayOfWeek = dt.getDay();
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+          days.push(toLocalDateStr(dt));
+        }
       }
       return days;
     }
@@ -1006,19 +1010,9 @@
       return Math.max(0, charged - tip - fee);
     }
 
-    // Desconta o acréscimo de R$ 30 uma única vez na parte não-dinheiro (D/C/P) para não inflar o total por método
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
-      const fee = getSessionCardFee(s);
-      let feeAdjusted = false;
-      let total = parts.reduce((acc, p) => {
-        let amt = Number(p.amount || 0);
-        if (fee > 0 && !feeAdjusted && p.method !== "A" && amt >= fee) {
-          amt -= fee;
-          feeAdjusted = true;
-        }
-        return acc + (p.method === code ? amt : 0);
-      }, 0);
+      let total = parts.reduce((acc, p) => acc + (p.method === code ? Number(p.amount || 0) : 0), 0);
       const tipVal = getSessionTipValue(s);
       if (tipVal > 0 && getSessionTipPayment(s) === code) total += tipVal;
       return total;
@@ -1114,25 +1108,24 @@
         { code: "P", label: "Pix" }
       ];
       const cashOutflows = getWeekCashOutflows(weekExpenses);
-      let grandNoFeeSum = 0, grandFees = 0, grandTips = 0;
+      let grandChargedSum = 0, grandTips = 0;
 
       const rowsHtml = methods.map(m => {
         const filtered = sessions.filter(s => sessionTouchesMethod(s, m.code));
         const count = filtered.length;
-        const rawNoFeeSum = sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, m.code), 0);
+        const rawMethodSum = sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, m.code), 0);
         const isCashRow = m.code === "A";
-        const appliedCashOutflow = isCashRow ? Math.min(rawNoFeeSum, cashOutflows) : 0;
-        const displaySum = isCashRow ? Math.max(0, rawNoFeeSum - cashOutflows) : rawNoFeeSum;
+        const appliedCashOutflow = isCashRow ? Math.min(rawMethodSum, cashOutflows) : 0;
+        const displaySum = isCashRow ? Math.max(0, rawMethodSum - cashOutflows) : rawMethodSum;
         const tipSum = sessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === m.code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
-        grandNoFeeSum += displaySum;
+        grandChargedSum += displaySum;
         grandTips += tipSum;
 
         const isExpanded = expandableMethods && activeExpandedCode === m.code;
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
-        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawNoFeeSum)} • Saídas: -${formatBRL(appliedCashOutflow)}`);
-        if (m.code !== "A" && count > 0) subDetails.push(`Acréscimo R$ 30 separado`);
+        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawMethodSum)} • Saídas: -${formatBRL(appliedCashOutflow)}`);
         if (expandableMethods) subDetails.push(`Toque p/ ver atendimentos (${count})`);
 
         const rowAttrs = expandableMethods
@@ -1149,7 +1142,7 @@
             <div class="text-right flex items-center gap-2">
               <div>
                 <strong class="text-sm text-white">${formatBRL(displaySum)}</strong>
-                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após saídas" : "Valor + caixinha"}</span>
+                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após saídas" : "Cobrado + caixinha"}</span>
               </div>
               ${expandableMethods ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
@@ -1157,7 +1150,7 @@
         `;
       }).join("");
 
-      grandFees = sessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
+      const grandFees = sessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
 
       return `
         ${rowsHtml}
@@ -1165,10 +1158,10 @@
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""} • Acréscimos R$ 30 fora: -${formatBRL(grandFees)}
+              Caixinhas: ${formatBRL(grandTips)} • Acréscimos R$ 30 incluídos: ${formatBRL(grandFees)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""}
             </span>
           </div>
-          <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
+          <strong class="text-base text-white">${formatBRL(grandChargedSum)}</strong>
         </div>
       `;
     }
@@ -1186,7 +1179,7 @@
       if (!methodSessions || methodSessions.length === 0) {
         return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em ${label.toLowerCase()} neste ciclo.</p>`;
       }
-      const methodNoFeeSum = methodSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, code), 0);
+      const methodSum = methodSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, code), 0);
       const methodTipsSum = methodSessions.filter(s => getSessionTipValue(s) > 0 && getSessionTipPayment(s) === code).reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
       const items = methodSessions.map((s, idx) => {
@@ -1222,10 +1215,10 @@
         <div class="space-y-2">${items}</div>
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Massagem + Caixinha)</span>
+            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Cobrado + Caixinha)</span>
             <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "lançamento" : "lançamentos"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}</span>
           </div>
-          <strong class="text-base text-white">${formatBRL(methodNoFeeSum)}</strong>
+          <strong class="text-base text-white">${formatBRL(methodSum)}</strong>
         </div>
       `;
     }
