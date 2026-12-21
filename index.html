@@ -1031,7 +1031,6 @@
       return dualSum > 0 ? dualSum : 0;
     }
 
-    // Caixinha exibida no badge verde da terapeuta (dividida quando há dupla/4 mãos sem tip1/tip2 separados)
     function getSessionTipForTherapist(s, therapistName) {
       const totalTip = getSessionTipValue(s);
       if (totalTip <= 0) return 0;
@@ -1053,7 +1052,7 @@
     }
 
     function getSessionCardFee(s) {
-      if (typeof s.cardFee === "number") return s.cardFee;
+      if (typeof s.cardFee === "number") return Math.max(0, s.cardFee);
       return hasNonCashMassagePart(s.paymentParts, s.payment) ? 30 : 0;
     }
 
@@ -1066,9 +1065,18 @@
       return Math.max(0, charged - tip - fee);
     }
 
+    // Soma o valor da massagem no método correto + acréscimo de R$ 30 apenas no 1º método não-dinheiro
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
-      let total = parts.reduce((acc, p) => acc + (p.method === code ? Number(p.amount || 0) : 0), 0);
+      const fee = getSessionCardFee(s);
+      const firstNonCashIdx = parts.findIndex(p => p.method !== "A" && Number(p.amount || 0) > 0);
+
+      let total = parts.reduce((acc, p, idx) => {
+        if (p.method !== code) return acc;
+        const partFee = (fee > 0 && idx === firstNonCashIdx) ? fee : 0;
+        return acc + Number(p.amount || 0) + partFee;
+      }, 0);
+
       const tipVal = getSessionTipValue(s);
       if (tipVal > 0 && getSessionTipPayment(s) === code) total += tipVal;
       return total;
@@ -1107,8 +1115,9 @@
       return Math.max(0, Number(grossAmount || 0) - Number(deductionAmount || 0));
     }
 
+    // Saídas em espécie para conferência de gaveta: apenas despesas da casa (vales são descontados no repasse)
     function getWeekCashOutflows(weekExpenses) {
-      return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      return (weekExpenses || []).filter(e => e.type === "casa").reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
     function getCashNetAmount(sessions, expenses = []) {
@@ -1154,7 +1163,8 @@
       const autoPrize = calculateWeeklyPrize(uBruto);
       const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
-      return uHouse + uPenalties + deductionsToClinic - (200 + prize) - clinicExp;
+      const managerFee = uStaff.some(m => m.type === "gerente_isenta") ? (200 + prize) : 0;
+      return uHouse + uPenalties + deductionsToClinic - managerFee - clinicExp;
     }
 
     function triggerTherapistFireworks(key) {
@@ -1227,7 +1237,7 @@
         const isExpanded = expandableMethods && activeExpandedCode === m.code;
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
-        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawMethodSum)} • Saídas: -${formatBRL(appliedCashOutflow)}`);
+        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawMethodSum)} • Despesas: -${formatBRL(appliedCashOutflow)}`);
         if (expandableMethods) subDetails.push(`Toque p/ ver atendimentos (${count})`);
 
         const rowAttrs = expandableMethods
@@ -1244,7 +1254,7 @@
             <div class="text-right flex items-center gap-2">
               <div>
                 <strong class="text-sm text-white">${formatBRL(displaySum)}</strong>
-                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após saídas" : "Cobrado + caixinha"}</span>
+                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após despesas" : "Cobrado + caixinha"}</span>
               </div>
               ${expandableMethods ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
@@ -1260,7 +1270,7 @@
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)} • Acréscimos R$ 30 incluídos: ${formatBRL(grandFees)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""}
+              Caixinhas: ${formatBRL(grandTips)} • Acréscimos R$ 30 incluídos: ${formatBRL(grandFees)}${cashOutflows > 0 ? ` • Despesas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""}
             </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandChargedSum)}</strong>
@@ -1361,7 +1371,7 @@
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
-        const dayOut = weekExpenses.filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale")).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const dayOut = weekExpenses.filter(e => e.date === dayStr && e.type === "casa").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const dayNetCash = Math.max(0, dayCashIn - dayOut);
         const dayDeps = weekDeposits.filter(d => d.date === dayStr);
         const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
@@ -1376,7 +1386,7 @@
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
-                <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
+                <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Despesas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
               </div>
               <div class="text-right"><span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span><strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong></div>
             </div>
@@ -1387,7 +1397,7 @@
 
       return `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas: ${formatBRL(cashAfterOutflows)}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após despesas: ${formatBRL(cashAfterOutflows)}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span><strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong><span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registado" : "depósitos registados"}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span><strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong><span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span></div>
         </div>
@@ -1637,7 +1647,8 @@
 
     window.saveWeekRules = async () => {
       if (!isAdminRole(currentUser?.role)) return;
-      const unit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      if (activeUnitFilter === "ALL") return alert("Selecione uma unidade específica no topo antes de salvar as metas do ciclo.");
+      const unit = activeUnitFilter;
       const week = getSelectedWeekBounds();
       await setDoc(doc(db, "regras_semana", `${unit}_${week.startStr}`), {
         unit,
@@ -1743,6 +1754,7 @@
       document.getElementById(`tab-${tabName}`)?.classList.remove("hidden");
       const activeNav = document.getElementById(`nav-${tabName}`);
       if (activeNav) { activeNav.classList.remove("text-neutral-500"); activeNav.classList.add("text-white"); }
+      if (tabName === "finance") renderFinance();
     };
 
     window.openSessionModal = (prefill = null) => {
@@ -1893,6 +1905,7 @@
 
     window.deleteDeposit = async (id) => { if (confirm("Remover este registo de depósito?")) await deleteDoc(doc(db, "depositos", id)); };
     window.openDepositReceiptViewer = (id) => { const d = depositsList.find(x => x.id === id); if (!d?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Depósito ${formatDateWithWeekday(d.date)} • ${formatBRL(d.amount)}`; document.getElementById("receipt-viewer-img").src = d.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
+    window.openExpenseReceiptViewer = (id) => { const e = expensesList.find(x => x.id === id); if (!e?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Notinha ${formatDateWithWeekday(e.date)} • ${formatBRL(e.amount)}`; document.getElementById("receipt-viewer-img").src = e.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
     window.handleServiceChange = () => {
@@ -2035,16 +2048,22 @@
       return [...list].sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || "") || ((a.createdAt || 0) - (b.createdAt || 0)));
     }
 
+    function setInputIfNotFocused(id, val) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = val;
+    }
+
     function renderAll() {
       const week = getSelectedWeekBounds();
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
       const rules = getWeekRules(targetUnit, week.startStr);
+      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
       document.getElementById("week-range-label").innerText = week.label;
       document.getElementById("rules-unit-label").innerText = targetUnit;
-      document.getElementById("rule-goal-clients").value = rules.goalClients;
-      document.getElementById("rule-fireworks-goal").value = rules.fireworksGoal;
-      document.getElementById("rule-penalty").value = rules.penalty;
-      document.getElementById("rule-manager-goal").value = rules.managerGoal || "";
+      setInputIfNotFocused("rule-goal-clients", rules.goalClients);
+      setInputIfNotFocused("rule-fireworks-goal", rules.fireworksGoal);
+      setInputIfNotFocused("rule-penalty", rules.penalty);
+      setInputIfNotFocused("rule-manager-goal", rules.managerGoal || "");
 
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
@@ -2055,14 +2074,14 @@
       btnNew.classList.toggle("opacity-50", !isAdmin && locked);
       btnNew.innerText = (!isAdmin && locked) ? "🔒 Semana Encerrada" : "+ Novo Atendimento";
 
-      const unitSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr));
+      const unitSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date)));
       const unitExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
       const unitDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
 
       if (currentUser.role === "owner") renderExecutiveDashboard(week, unitSessions, unitExpenses, unitDeposits);
       renderAuditAlerts(unitSessions, rules);
       renderSessionsAndKPIs(week, unitSessions, unitExpenses, rules);
-      renderFinance();
+      if (isAdmin && !document.getElementById("tab-finance")?.classList.contains("hidden")) renderFinance();
     }
 
     function renderExecutiveDashboard(week, weekSessions, weekExpenses = [], weekDeposits = []) {
@@ -2177,8 +2196,7 @@
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
       const targetUnit = isAllUnits ? "Botafogo" : activeUnitFilter;
       const weekDays = getWeekDaysList(week.startStr);
-      const weekDaysSet = new Set(weekDays);
-      const scopedWeekSessions = weekSessions.filter(s => weekDaysSet.has(s.date));
+      const scopedWeekSessions = weekSessions;
       const visibleSessions = isAdmin ? scopedWeekSessions : scopedWeekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
       const kpiContainer = document.getElementById("kpi-container");
 
@@ -2297,8 +2315,9 @@
     function renderFinance() {
       if (!currentUser || !isAdminRole(currentUser.role)) return;
       const week = getSelectedWeekBounds();
+      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr));
+      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date)));
       const weekExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
       const weekDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
 
@@ -2326,16 +2345,29 @@
       `;
 
       document.getElementById("expenses-list").innerHTML = weekExpenses.length
-        ? weekExpenses.map(e => `<div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs"><span>${escapeHtml(e.desc)}</span><div class="flex items-center gap-2"><strong class="text-white">${formatBRL(e.amount)}</strong><button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button></div></div>`).join("")
+        ? weekExpenses.map(e => `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
+            <div>
+              <span class="text-white">${escapeHtml(e.desc)}</span>
+              <span class="block text-[10px] text-neutral-400">${formatDateWithWeekday(e.date)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${e.receiptUrl ? `<button onclick="openExpenseReceiptViewer('${e.id}')" class="text-[10px] text-emerald-300 underline">Foto</button>` : ""}
+              <strong class="text-white">${formatBRL(e.amount)}</strong>
+              <button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button>
+            </div>
+          </div>
+        `).join("")
         : `<p class="text-xs text-neutral-500">Nenhuma despesa neste ciclo.</p>`;
     }
 
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
+      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
       const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
       const rows = [headers.map(escapeCsvCell).join(";")];
-      sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)).forEach(s => {
+      sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date))).forEach(s => {
         const massageVal = getSessionMassageValue(s);
         const tipVal = getSessionTipValue(s);
         const fee = getSessionCardFee(s);
