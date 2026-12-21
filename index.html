@@ -320,25 +320,18 @@
     <section id="tab-messages" class="hidden space-y-4">
       <div>
         <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Equipe</h2>
-        <p class="text-xs text-neutral-400">Valores Dinheiro e Cartão/Pix (+R$ 30), regras da semana e cadastro da equipe</p>
+        <p class="text-xs text-neutral-400">Valores Dinheiro e Cartão/Pix (+R$ 30), metas da semana e cadastro da equipe</p>
       </div>
 
       <div id="manager-week-rules-box" class="hidden glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Regras da Semana & Meta da Gerência</h3>
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Metas da Semana & Gerência</h3>
           <span class="text-[10px] text-neutral-400" id="rules-unit-label">Botafogo</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div>
             <label class="block text-neutral-400 mb-1">Meta de clientes (semana)</label>
             <input type="number" id="rule-goal-clients" min="1" value="8" class="w-full rounded-xl px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-neutral-400 mb-1">Fechamento do ciclo</label>
-            <select id="rule-end-day" class="w-full rounded-xl px-3 py-2">
-              <option value="qui">Sex–Qui (padrão)</option>
-              <option value="qua">Sex–Qua (exceção)</option>
-            </select>
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Meta p/ soltar fogos (terapeuta)</label>
@@ -348,13 +341,13 @@
             <label class="block text-neutral-400 mb-1">Multa fora da meta (R$)</label>
             <input type="number" id="rule-penalty" min="0" step="1" value="110" class="w-full rounded-xl px-3 py-2" />
           </div>
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-neutral-400 mb-1">Meta individual da Gerência / Unidade (R$)</label>
             <input type="number" id="rule-manager-goal" min="0" step="50" placeholder="Ex: 15000" class="w-full rounded-xl px-3 py-2" />
           </div>
         </div>
         <div class="flex justify-end">
-          <button onclick="saveWeekRules()" class="btn-primary px-4 py-2 rounded-xl text-xs">Salvar Regras do Ciclo</button>
+          <button onclick="saveWeekRules()" class="btn-primary px-4 py-2 rounded-xl text-xs">Salvar Metas do Ciclo</button>
         </div>
       </div>
 
@@ -855,19 +848,17 @@
       const r = weekRulesMap[`${unit}_${weekStart}`] || {};
       return {
         goalClients: Number(r.goalClients ?? 8),
-        endDay: r.endDay === "qua" ? "qua" : "qui",
         fireworksGoal: Number(r.fireworksGoal ?? 8),
         penalty: Number(r.penalty ?? 110),
         managerGoal: Number(r.managerGoal ?? 0)
       };
     }
 
-    // Remove domingo (0) e sábado (6) para terapeutas, gerência e dono
-    function getWeekDaysList(startStr, endDay = "qui") {
+    // Remove domingo (0) e sábado (6) mantendo o ciclo Sex–Qui (dias sem atendimento ficam em branco)
+    function getWeekDaysList(startStr) {
       const [y, m, d] = startStr.split("-").map(Number);
-      const maxDays = endDay === "qua" ? 6 : 7;
       const days = [];
-      for (let i = 0; i < maxDays; i++) {
+      for (let i = 0; i < 7; i++) {
         const dt = new Date(y, m - 1, d + i, 12, 0, 0);
         const dayOfWeek = dt.getDay();
         if (dayOfWeek !== 0 && dayOfWeek !== 6) {
@@ -1349,8 +1340,7 @@
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
       const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
       const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
-      const rules = getWeekRules(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
-      const weekDays = getWeekDaysList(week.startStr, rules.endDay);
+      const weekDays = getWeekDaysList(week.startStr);
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
@@ -1636,13 +1626,12 @@
         unit,
         weekStart: week.startStr,
         goalClients: Math.max(1, Number(document.getElementById("rule-goal-clients").value || 8)),
-        endDay: document.getElementById("rule-end-day").value === "qua" ? "qua" : "qui",
         fireworksGoal: Math.max(1, Number(document.getElementById("rule-fireworks-goal").value || 8)),
         penalty: Math.max(0, Number(document.getElementById("rule-penalty").value || 110)),
         managerGoal: Math.max(0, Number(document.getElementById("rule-manager-goal").value || 0)),
         updatedAt: Date.now()
       }, { merge: true });
-      alert("Regras do ciclo salvas.");
+      alert("Metas do ciclo salvas.");
     };
 
     window.toggleSplitPaymentBox = () => {
@@ -2033,10 +2022,9 @@
       const week = getSelectedWeekBounds();
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
       const rules = getWeekRules(targetUnit, week.startStr);
-      document.getElementById("week-range-label").innerText = `${week.label} • Fecha ${rules.endDay === "qua" ? "Qua" : "Qui"}`;
+      document.getElementById("week-range-label").innerText = week.label;
       document.getElementById("rules-unit-label").innerText = targetUnit;
       document.getElementById("rule-goal-clients").value = rules.goalClients;
-      document.getElementById("rule-end-day").value = rules.endDay;
       document.getElementById("rule-fireworks-goal").value = rules.fireworksGoal;
       document.getElementById("rule-penalty").value = rules.penalty;
       document.getElementById("rule-manager-goal").value = rules.managerGoal || "";
@@ -2237,7 +2225,7 @@
 
       renderTherapistMonthComparison(week);
 
-      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr, rules.endDay).map(dayStr => {
+      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr).map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
         const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
