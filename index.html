@@ -175,37 +175,40 @@
 
     <div id="audit-alerts-box" class="hidden space-y-2"></div>
 
-    <!-- ABA 0: PAINEL EXECUTIVO -->
+    <!-- ABA 0: PAINEL EXECUTIVO (DONOS) -->
     <section id="tab-executive" class="hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold tracking-wide">Resumo da Semana / Período</h2>
           <p class="text-xs text-neutral-400" id="exec-subtitle">Leitura simples para conferência do caixa, equipe e depósitos</p>
         </div>
-        <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">Baixar Planilha (CSV)</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="exportOwnerSummaryCSV()" class="btn-primary px-3 py-2 rounded-xl text-xs">CSV Donos (Resumo)</button>
+          <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs">CSV Lançamentos</button>
+        </div>
       </div>
 
       <div id="exec-kpis-box"></div>
       <div id="owner-period-comparison-box" class="hidden glass-card rounded-2xl p-4 space-y-3"></div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2 gap-2 flex-wrap">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Dinheiro (Espécie) — Total, Por Dia e Depósitos</h3>
             <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro no período, dia a dia e foto do comprovante</p>
           </div>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Espécie</span>
+          <button onclick="openPhotoGallery('deposits')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Conferir Fotos Depósitos</button>
         </div>
         <div id="exec-cash-deposits-box" class="space-y-2.5"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2 gap-2 flex-wrap">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Por Forma de Pagamento</h3>
             <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro, Crédito, Débito e Pix separados • Clique para ver os lançamentos</p>
           </div>
-          <span class="text-[10px] text-neutral-400">Massagem + Caixinha</span>
+          <button onclick="openPhotoGallery('sessions')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Conferir Fotos Massagens</button>
         </div>
         <div id="exec-payment-breakdown" class="space-y-2"></div>
         <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
@@ -263,7 +266,7 @@
       </div>
     </section>
 
-    <!-- ABA 2: CLIENTES (COMPARATIVO MENSAL & SEMANAL — GERÊNCIA E DONO) -->
+    <!-- ABA 2: CLIENTES -->
     <section id="tab-clients" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -772,14 +775,22 @@
     </div>
   </div>
 
-  <!-- MODAL VISUALIZAR FOTO DA NOTINHA / COMPROVANTE -->
+  <!-- MODAL VISUALIZAR FOTO (COM NAVEGAÇÃO 1 A 1 PARA OS DONOS) -->
   <div id="receipt-viewer-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal('receipt-viewer-modal')">
     <div class="glass-card-elevated max-w-md w-full rounded-2xl p-4 space-y-3" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-        <h3 id="receipt-viewer-title" class="text-xs font-bold uppercase tracking-wider">Comprovante / Notinha</h3>
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-2 gap-2">
+        <div>
+          <h3 id="receipt-viewer-title" class="text-xs font-bold uppercase tracking-wider">Comprovante / Notinha</h3>
+          <p id="receipt-viewer-subtitle" class="text-[10px] text-neutral-400"></p>
+        </div>
         <button onclick="closeModal('receipt-viewer-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
       </div>
-      <img id="receipt-viewer-img" src="" alt="Notinha" class="w-full max-h-[70vh] object-contain rounded-xl bg-black" />
+      <img id="receipt-viewer-img" src="" alt="Notinha" class="w-full max-h-[62vh] object-contain rounded-xl bg-black" />
+      <div id="receipt-viewer-nav" class="hidden flex items-center justify-between gap-2 pt-1">
+        <button onclick="stepPhotoGallery(-1)" class="btn-secondary px-3 py-2 rounded-xl text-xs flex-1">← Anterior</button>
+        <span id="receipt-viewer-counter" class="text-[11px] text-neutral-300 font-semibold px-2">1 / 1</span>
+        <button onclick="stepPhotoGallery(1)" class="btn-secondary px-3 py-2 rounded-xl text-xs flex-1">Próxima →</button>
+      </div>
     </div>
   </div>
 
@@ -830,6 +841,9 @@
     let pendingReceiptBase64 = "";
     let pendingDepositReceiptBase64 = "";
     let lastFireworksKey = "";
+    let photoGalleryItems = [];
+    let photoGalleryIndex = 0;
+
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
@@ -1240,7 +1254,23 @@
       return uHouse + uPenalties + deductionsToClinic - managerFee - clinicExp;
     }
 
-    function triggerTherapistFireworks(key) {
+    /**
+     * Verifica se a clínica bateu a meta do ciclo antes de autorizar fogos de artifício.
+     */
+    function hasClinicHitGoal(unitName, weekStartStr, weekSessions, rules) {
+      const clinicBruto = sumSessionsWithoutFee(weekSessions);
+      const mgrGoal = Number(rules.managerGoal || 0);
+      if (mgrGoal > 0) {
+        return clinicBruto >= mgrGoal;
+      }
+      const unitStaff = staffList.filter(m => (!m.unit || m.unit === unitName) && !isStaffExemptForWeek(m, weekStartStr));
+      if (unitStaff.length === 0) return false;
+      const totalRequiredClients = unitStaff.length * Number(rules.goalClients || 8);
+      return weekSessions.length >= totalRequiredClients;
+    }
+
+    function triggerTherapistFireworks(key, clinicHitGoal) {
+      if (!clinicHitGoal) return;
       if (!currentUser || currentUser.role !== "therapist") return;
       if (lastFireworksKey === key) return;
       lastFireworksKey = key;
@@ -2181,9 +2211,84 @@
     };
 
     window.deleteDeposit = async (id) => { if (confirm("Remover este registo de depósito?")) await deleteDoc(doc(db, "depositos", id)); };
-    window.openSessionReceiptViewer = (id) => { const s = sessionsList.find(x => x.id === id); if (!s?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Comprovante ${formatDateWithWeekday(s.date)} • ${s.therapist}`; document.getElementById("receipt-viewer-img").src = s.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
-    window.openDepositReceiptViewer = (id) => { const d = depositsList.find(x => x.id === id); if (!d?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Depósito ${formatDateWithWeekday(d.date)} • ${formatBRL(d.amount)}`; document.getElementById("receipt-viewer-img").src = d.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
-    window.openExpenseReceiptViewer = (id) => { const e = expensesList.find(x => x.id === id); if (!e?.receiptUrl) return; document.getElementById("receipt-viewer-title").innerText = `Notinha ${formatDateWithWeekday(e.date)} • ${formatBRL(e.amount)}`; document.getElementById("receipt-viewer-img").src = e.receiptUrl; document.getElementById("receipt-viewer-modal").classList.remove("hidden"); };
+
+    function showPhotoGalleryItem(index) {
+      if (!photoGalleryItems.length) return;
+      photoGalleryIndex = (index + photoGalleryItems.length) % photoGalleryItems.length;
+      const item = photoGalleryItems[photoGalleryIndex];
+      document.getElementById("receipt-viewer-title").innerText = item.title;
+      document.getElementById("receipt-viewer-subtitle").innerText = item.subtitle || "";
+      document.getElementById("receipt-viewer-img").src = item.src;
+      const navEl = document.getElementById("receipt-viewer-nav");
+      if (photoGalleryItems.length > 1) {
+        navEl.classList.remove("hidden");
+        document.getElementById("receipt-viewer-counter").innerText = `${photoGalleryIndex + 1} / ${photoGalleryItems.length}`;
+      } else {
+        navEl.classList.add("hidden");
+      }
+      document.getElementById("receipt-viewer-modal").classList.remove("hidden");
+    }
+
+    window.stepPhotoGallery = (delta) => showPhotoGalleryItem(photoGalleryIndex + delta);
+
+    window.openPhotoGallery = (kind) => {
+      const week = getSelectedWeekBounds();
+      const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
+      const isAllUnits = currentUser?.role === "owner" && activeUnitFilter === "ALL";
+
+      if (kind === "deposits") {
+        const list = depositsList.filter(d => d.receiptUrl && (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
+        if (!list.length) return alert("Nenhuma foto de depósito neste período.");
+        photoGalleryItems = list.map(d => ({
+          title: `Depósito ${formatDateWithWeekday(d.date)} • ${formatBRL(d.amount)}`,
+          subtitle: `${d.unit || activeUnitFilter}${d.note ? ` • ${d.note}` : ""}`,
+          src: d.receiptUrl
+        }));
+      } else {
+        const list = sortSessionsChronologically(sessionsList.filter(s => s.receiptUrl && (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet)));
+        if (!list.length) return alert("Nenhuma foto de massagem neste período.");
+        photoGalleryItems = list.map(s => ({
+          title: `Massagem ${formatDateWithWeekday(s.date)} • ${s.therapist}`,
+          subtitle: `${s.unit || activeUnitFilter} • ${s.service} • ${formatBRL(getSessionValueWithoutFee(s))}`,
+          src: s.receiptUrl
+        }));
+      }
+      showPhotoGalleryItem(0);
+    };
+
+    window.openSessionReceiptViewer = (id) => {
+      const s = sessionsList.find(x => x.id === id);
+      if (!s?.receiptUrl) return;
+      photoGalleryItems = [{
+        title: `Comprovante ${formatDateWithWeekday(s.date)} • ${s.therapist}`,
+        subtitle: `${s.unit || activeUnitFilter} • ${s.service} • ${formatBRL(getSessionValueWithoutFee(s))}`,
+        src: s.receiptUrl
+      }];
+      showPhotoGalleryItem(0);
+    };
+
+    window.openDepositReceiptViewer = (id) => {
+      const d = depositsList.find(x => x.id === id);
+      if (!d?.receiptUrl) return;
+      photoGalleryItems = [{
+        title: `Depósito ${formatDateWithWeekday(d.date)} • ${formatBRL(d.amount)}`,
+        subtitle: `${d.unit || activeUnitFilter}${d.note ? ` • ${d.note}` : ""}`,
+        src: d.receiptUrl
+      }];
+      showPhotoGalleryItem(0);
+    };
+
+    window.openExpenseReceiptViewer = (id) => {
+      const e = expensesList.find(x => x.id === id);
+      if (!e?.receiptUrl) return;
+      photoGalleryItems = [{
+        title: `Notinha ${formatDateWithWeekday(e.date)} • ${formatBRL(e.amount)}`,
+        subtitle: `${e.unit || activeUnitFilter} • ${e.desc || ""}`,
+        src: e.receiptUrl
+      }];
+      showPhotoGalleryItem(0);
+    };
+
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
     window.handleServiceChange = () => {
@@ -2292,8 +2397,12 @@
 
       if (!editId && currentUser.role === "therapist") {
         const rules = getWeekRules(targetUnit, sessionWeek.startStr);
-        const countAfter = sessionsList.filter(s => s.unit === targetUnit && s.date >= sessionWeek.startStr && s.date <= sessionWeek.endStr && (s.therapist === therapist || s.partner === therapist)).length + 1;
-        if (countAfter >= rules.fireworksGoal) triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`);
+        const weekSessAfter = sessionsList.filter(s => s.unit === targetUnit && s.date >= sessionWeek.startStr && s.date <= sessionWeek.endStr);
+        const countAfter = weekSessAfter.filter(s => s.therapist === therapist || s.partner === therapist).length + 1;
+        const clinicHitGoal = hasClinicHitGoal(targetUnit, sessionWeek.startStr, [...weekSessAfter, payload], rules);
+        if (countAfter >= rules.fireworksGoal && clinicHitGoal) {
+          triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`, true);
+        }
       }
     };
 
@@ -2548,7 +2657,10 @@
             </div>
           </div>
         `;
-        if (myCount >= rules.fireworksGoal) triggerTherapistFireworks(`${currentUser.unit}_${week.startStr}_${currentUser.name}`);
+        const clinicHitGoal = hasClinicHitGoal(targetUnit, week.startStr, scopedWeekSessions, rules);
+        if (!isExempt && myCount >= rules.fireworksGoal && clinicHitGoal) {
+          triggerTherapistFireworks(`${currentUser.unit}_${week.startStr}_${currentUser.name}`, true);
+        }
       }
 
       renderTherapistMonthComparison(week);
@@ -2653,11 +2765,58 @@
         : `<p class="text-xs text-neutral-500">Nenhuma despesa neste período.</p>`;
     }
 
+    function downloadCsvContent(filename, lines) {
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    window.exportOwnerSummaryCSV = () => {
+      const week = getSelectedWeekBounds();
+      const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet)));
+      const weekExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
+      const weekDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
+
+      const weekBruto = sumSessionsWithoutFee(weekSessions);
+      const totalForClinic = isAllUnits
+        ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
+        : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+
+      const cashGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+      const creditGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
+      const debitGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
+      const pixGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
+      const depTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+
+      const lines = [
+        ["RESUMO DONOS", activeUnitFilter, week.label].map(escapeCsvCell).join(";"),
+        ["Total Periodo (Massagens)", weekBruto.toFixed(2).replace(".", ","), "Total Clinica", totalForClinic.toFixed(2).replace(".", ",")].map(escapeCsvCell).join(";"),
+        ["Dinheiro", cashGross.toFixed(2).replace(".", ","), "Credito", creditGross.toFixed(2).replace(".", ","), "Debito", debitGross.toFixed(2).replace(".", ","), "Pix", pixGross.toFixed(2).replace(".", ",")].map(escapeCsvCell).join(";"),
+        ["Total Depositado", depTotal.toFixed(2).replace(".", ","), "Falta Depositar", Math.max(0, getCashNetAmount(weekSessions, weekExpenses) - depTotal).toFixed(2).replace(".", ",")].map(escapeCsvCell).join(";"),
+        "",
+        ["DEPOSITOS", "Data", "Unidade", "Valor", "Tem Foto", "Observacao"].map(escapeCsvCell).join(";"),
+        ...weekDeposits.map(d => ["DEPOSITO", d.date, d.unit || activeUnitFilter, Number(d.amount || 0).toFixed(2).replace(".", ","), d.receiptUrl ? "SIM" : "NAO", d.note || ""].map(escapeCsvCell).join(";")),
+        "",
+        ["CONFERENCIA 1 A 1", "Data", "Hora", "Unidade", "Terapeuta", "Servico", "Pagamento", "Valor Liquido", "Tem Foto"].map(escapeCsvCell).join(";"),
+        ...weekSessions.map(s => ["ATENDIMENTO", s.date, s.time, s.unit || activeUnitFilter, s.partner ? `${s.therapist} + ${s.partner}` : s.therapist, s.service, getPaymentLabel(s), getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), s.receiptUrl ? "SIM" : "NAO"].map(escapeCsvCell).join(";"))
+      ];
+
+      downloadCsvContent(`Life_Donos_Resumo_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`, lines);
+    };
+
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Periodo (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Periodo (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica", "Tem Foto"];
       const rows = [headers.map(escapeCsvCell).join(";")];
       sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet))).forEach(s => {
         const massageVal = getSessionMassageValue(s);
@@ -2668,15 +2827,11 @@
           getPaymentLabel(s), getSessionTipPayment(s),
           massageVal.toFixed(2).replace(".", ","), tipVal.toFixed(2).replace(".", ","),
           (massageVal + tipVal).toFixed(2).replace(".", ","), fee.toFixed(2).replace(".", ","),
-          getSessionTotalCharged(s).toFixed(2).replace(".", ","), getSessionHouseShare(s).toFixed(2).replace(".", ",")
+          getSessionTotalCharged(s).toFixed(2).replace(".", ","), getSessionHouseShare(s).toFixed(2).replace(".", ","),
+          s.receiptUrl ? "SIM" : "NAO"
         ].map(escapeCsvCell).join(";"));
       });
-      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `Life_Fechamento_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadCsvContent(`Life_Fechamento_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`, rows);
     };
 
     document.getElementById("login-unit").addEventListener("change", populateStaffDropdowns);
