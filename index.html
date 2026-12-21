@@ -1255,12 +1255,20 @@
       return s.partner ? (massageVal / 3) : (massageVal * 0.5);
     }
 
+    function getManagerBonusAndPrize(unitName, weekStartStr, unitSessions) {
+      const uBruto = sumSessionsWithoutFee(unitSessions || []);
+      const autoPrize = calculateWeeklyPrize(uBruto);
+      const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
+      const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
+      const baseFee = 200;
+      return { baseFee, prize, total: baseFee + prize };
+    }
+
     function computeUnitCycleNetBalance(unitName, weekStartStr, uSessions, uExpenses) {
       const clinicExp = getClinicExpensesTotal(uExpenses);
       if (!uSessions || uSessions.length === 0) return -clinicExp;
 
       const rules = getWeekRules(unitName, weekStartStr);
-      const uBruto = sumSessionsWithoutFee(uSessions);
       const uHouse = uSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const uStaff = staffList.filter(m => !m.unit || m.unit === unitName);
       let uPenalties = 0;
@@ -1268,10 +1276,8 @@
         const count = uSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
         if (!isStaffExemptForWeek(member, weekStartStr) && count > 0 && count < rules.goalClients) uPenalties += rules.penalty;
       });
-      const autoPrize = calculateWeeklyPrize(uBruto);
-      const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
-      const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
-      const managerFee = uStaff.some(m => m.type === "gerente_isenta") ? (200 + prize) : 0;
+      const mgrBonus = getManagerBonusAndPrize(unitName, weekStartStr, uSessions);
+      const managerFee = uStaff.some(m => m.type === "gerente_isenta") ? mgrBonus.total : 0;
       return uHouse + uPenalties - managerFee - clinicExp;
     }
 
@@ -1541,10 +1547,9 @@
         const deductionsSum = weekExpenses.filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const reembolsoSum = weekExpenses.filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const penalty = (!week.isCustomPeriod && !isStaffExemptForWeek(member, week.startStr) && count > 0 && count < rules.goalClients) ? rules.penalty : 0;
-        const uBruto = isAllUnits ? sumSessionsWithoutFee(weekSessions.filter(s => s.unit === unitLabel)) : sumSessionsWithoutFee(weekSessions);
-        const overrideObj = weekPrizeOverridesMap[`${unitLabel}_${week.startStr}`];
-        const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : calculateWeeklyPrize(uBruto);
-        const managerExtra = (!week.isCustomPeriod && !isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
+        const uSessions = isAllUnits ? weekSessions.filter(s => s.unit === unitLabel) : weekSessions;
+        const mgrBonus = getManagerBonusAndPrize(unitLabel, week.startStr, uSessions);
+        const managerExtra = (!week.isCustomPeriod && !isAllUnits && member.type === "gerente_isenta") ? mgrBonus.total : 0;
         const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum - deductionsSum + managerExtra);
 
         const details = [`${count} ${count === 1 ? "atendimento" : "atendimentos"}`];
@@ -1771,7 +1776,7 @@
       onSnapshot(collection(db, "premios_semana"), (snap) => {
         weekPrizeOverridesMap = {};
         snap.docs.forEach(d => { weekPrizeOverridesMap[d.id] = d.data(); });
-        if (currentUser) renderFinance();
+        if (currentUser) { renderAll(); renderFinance(); }
       });
 
       onSnapshot(collection(db, "metas_individuais"), (snap) => {
@@ -2687,10 +2692,14 @@
         const myVales = myExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const myDeductions = myExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
-        const isExempt = isStaffExemptForWeek(staffList.find(m => m.name === currentUser.name), week.startStr);
+        const memberObj = staffList.find(m => m.name === currentUser.name && (!m.unit || m.unit === currentUser.unit)) || staffList.find(m => m.name === currentUser.name);
+        const isExempt = isStaffExemptForWeek(memberObj, week.startStr);
         const penalty = (!week.isCustomPeriod && !isExempt && myCount > 0 && myCount < rules.goalClients) ? rules.penalty : 0;
         const valorLiquidoSemana = getValorLiquidoSemana(grossComm, myDeductions);
-        const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales);
+        const isManagerTherapist = !week.isCustomPeriod && memberObj?.type === "gerente_isenta";
+        const mgrBonus = isManagerTherapist ? getManagerBonusAndPrize(currentUser.unit || targetUnit, week.startStr, scopedWeekSessions) : { baseFee: 0, prize: 0, total: 0 };
+        const managerExtra = mgrBonus.total;
+        const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales + managerExtra);
         const goalTarget = getPersonalGoalTarget(currentUser.unit || "Botafogo", week.startStr, currentUser.name);
         const pct = goalTarget > 0 ? Math.min(100, Math.round((grossComm / goalTarget) * 100)) : 0;
         const missing = Math.max(0, goalTarget - grossComm);
@@ -2701,6 +2710,15 @@
               <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Meta Semanal (${rules.goalClients} Clientes)</p><p class="text-xl font-bold text-white mt-0.5">${isExempt ? myCount : `${myCount} / ${rules.goalClients}`}</p></div>
               <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber</p><p class="text-xl font-bold text-white mt-0.5">${formatBRL(netToReceive)}</p></div>
             </div>
+            ${isManagerTherapist ? `
+              <div class="bg-black border border-emerald-500/30 rounded-xl p-3 text-xs flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <span class="text-emerald-300 font-semibold uppercase text-[10px] tracking-wider block">Gerência + Prêmio (Já no acerto da unidade)</span>
+                  <span class="text-[10px] text-neutral-400">Fixo ${formatBRL(mgrBonus.baseFee)} + Prêmio ${formatBRL(mgrBonus.prize)} • Comissões: ${formatBRL(valorLiquidoSemana)}</span>
+                </div>
+                <strong class="text-sm text-emerald-300">+${formatBRL(managerExtra)}</strong>
+              </div>
+            ` : ""}
             <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2 text-xs">
               <div class="flex justify-between items-center">
                 <span class="text-neutral-300">Minha Meta (R$):</span>
