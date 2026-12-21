@@ -561,7 +561,7 @@
             </div>
             <div>
               <label class="block text-neutral-400 mb-1">Parte 2 (R$)</label>
-              <input type="number" id="sess-pay2-amount" min="0" step="0.01" placeholder="0.00" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
+              <input type="number" id="sess-pay2-amount" min="0" step="0.01" placeholder="0.00" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
             </div>
           </div>
           <p id="split-payment-status" class="text-[10px] text-neutral-400"></p>
@@ -867,6 +867,13 @@
       return days;
     }
 
+    function isBusinessWeekdayStr(dateStr) {
+      if (!dateStr) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dow = new Date(y, m - 1, d, 12, 0, 0).getDay();
+      return dow !== 0 && dow !== 6;
+    }
+
     function getWeekBoundsForDate(baseDate) {
       const ref = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 12, 0, 0);
       const day = ref.getDay();
@@ -1065,15 +1072,12 @@
       return Math.max(0, charged - tip - fee);
     }
 
+    // Cartão/Pix soma apenas o valor da massagem + caixinha, sem contar os R$ 30 da taxa
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
-      const fee = getSessionCardFee(s);
-      const firstNonCashIdx = parts.findIndex(p => p.method !== "A" && Number(p.amount || 0) > 0);
-
-      let total = parts.reduce((acc, p, idx) => {
+      let total = parts.reduce((acc, p) => {
         if (p.method !== code) return acc;
-        const partFee = (fee > 0 && idx === firstNonCashIdx) ? fee : 0;
-        return acc + Number(p.amount || 0) + partFee;
+        return acc + Number(p.amount || 0);
       }, 0);
 
       const tipVal = getSessionTipValue(s);
@@ -1114,9 +1118,9 @@
       return Math.max(0, Number(grossAmount || 0) - Number(deductionAmount || 0));
     }
 
-    // Vales não reduzem o dinheiro da clínica nem os depósitos (são abatidos no repasse da terapeuta)
+    // Saídas do dinheiro em espécie: despesas da clínica + vales retirados do caixa em dinheiro
     function getWeekCashOutflows(weekExpenses) {
-      return (weekExpenses || []).filter(e => e.type === "casa").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
     function getCashNetAmount(sessions, expenses = []) {
@@ -1236,7 +1240,7 @@
         const isExpanded = expandableMethods && activeExpandedCode === m.code;
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
-        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawMethodSum)} • Despesas: -${formatBRL(appliedCashOutflow)}`);
+        if (isCashRow && appliedCashOutflow > 0) subDetails.push(`Bruto em dinheiro: ${formatBRL(rawMethodSum)} • Saídas/Vales: -${formatBRL(appliedCashOutflow)}`);
         if (expandableMethods) subDetails.push(`Toque p/ ver atendimentos (${count})`);
 
         const rowAttrs = expandableMethods
@@ -1253,7 +1257,7 @@
             <div class="text-right flex items-center gap-2">
               <div>
                 <strong class="text-sm text-white">${formatBRL(displaySum)}</strong>
-                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após despesas" : "Cobrado + caixinha"}</span>
+                <span class="block text-[10px] text-neutral-400">${isCashRow && appliedCashOutflow > 0 ? "Dinheiro após saídas/vales" : "Massagem + caixinha"}</span>
               </div>
               ${expandableMethods ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
@@ -1261,15 +1265,13 @@
         `;
       }).join("");
 
-      const grandFees = sessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
-
       return `
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)} • Acréscimos R$ 30 incluídos: ${formatBRL(grandFees)}${cashOutflows > 0 ? ` • Despesas dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""}
+              Massagens + caixinhas (${formatBRL(grandTips)}) • Sem os R$ 30 da casa${cashOutflows > 0 ? ` • Saídas/vales dinheiro: -${formatBRL(Math.min(sessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0), cashOutflows))}` : ""}
             </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandChargedSum)}</strong>
@@ -1326,7 +1328,7 @@
         <div class="space-y-2">${items}</div>
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Cobrado + Caixinha)</span>
+            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Massagem + Caixinha)</span>
             <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "lançamento" : "lançamentos"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}</span>
           </div>
           <strong class="text-base text-white">${formatBRL(methodSum)}</strong>
@@ -1370,7 +1372,7 @@
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
-        const dayOut = weekExpenses.filter(e => e.date === dayStr && e.type === "casa").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const dayOut = weekExpenses.filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale")).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const dayNetCash = Math.max(0, dayCashIn - dayOut);
         const dayDeps = weekDeposits.filter(d => d.date === dayStr);
         const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
@@ -1385,7 +1387,7 @@
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
-                <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Despesas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
+                <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas/Vales: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
               </div>
               <div class="text-right"><span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span><strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong></div>
             </div>
@@ -1396,7 +1398,7 @@
 
       return `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após despesas: ${formatBRL(cashAfterOutflows)}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas/vales: ${formatBRL(cashAfterOutflows)}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span><strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong><span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registado" : "depósitos registados"}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span><strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong><span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span></div>
         </div>
@@ -2146,12 +2148,19 @@
       const box = document.getElementById("therapist-month-comparison-box");
       if (!currentUser || currentUser.role !== "therapist") { box.classList.add("hidden"); return; }
       const monthBounds = getMonthBoundsForDateStr(week.startStr);
-      const myMonthSessions = sessionsList.filter(s => s.unit === currentUser.unit && s.date >= monthBounds.startStr && s.date <= monthBounds.endStr && (s.therapist === currentUser.name || s.partner === currentUser.name));
+      const myMonthSessions = sessionsList.filter(s =>
+        s.unit === currentUser.unit &&
+        s.date >= monthBounds.startStr &&
+        s.date <= monthBounds.endStr &&
+        isBusinessWeekdayStr(s.date) &&
+        (s.therapist === currentUser.name || s.partner === currentUser.name)
+      );
       const sumMyEarnings = (list) => list.reduce((acc, s) => acc + (s.therapist === currentUser.name ? getSessionCommissions(s).comm1 : s.partner === currentUser.name ? getSessionCommissions(s).comm2 : 0), 0);
       const curGross = sumMyEarnings(myMonthSessions);
       const monthWeeks = getMonthWeeksList(monthBounds.startStr, monthBounds.endStr);
       const weekData = monthWeeks.map(mw => {
-        const wSess = myMonthSessions.filter(s => s.date >= mw.startStr && s.date <= mw.endStr);
+        const wDaysSet = new Set(getWeekDaysList(mw.startStr));
+        const wSess = myMonthSessions.filter(s => wDaysSet.has(s.date));
         const wGross = sumMyEarnings(wSess);
         return { label: mw.label, startStr: mw.startStr, count: wSess.length, net: wGross };
       });
