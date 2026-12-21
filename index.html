@@ -323,6 +323,41 @@
         <p class="text-xs text-neutral-400">Valores Dinheiro e Cartão/Pix (+R$ 30), regras da semana e cadastro da equipe</p>
       </div>
 
+      <div id="manager-week-rules-box" class="hidden glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Regras da Semana & Meta da Gerência</h3>
+          <span class="text-[10px] text-neutral-400" id="rules-unit-label">Botafogo</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block text-neutral-400 mb-1">Meta de clientes (semana)</label>
+            <input type="number" id="rule-goal-clients" min="1" value="8" class="w-full rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Fechamento do ciclo</label>
+            <select id="rule-end-day" class="w-full rounded-xl px-3 py-2">
+              <option value="qui">Sex–Qui (padrão)</option>
+              <option value="qua">Sex–Qua (exceção)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Meta p/ soltar fogos (terapeuta)</label>
+            <input type="number" id="rule-fireworks-goal" min="1" value="8" class="w-full rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Multa fora da meta (R$)</label>
+            <input type="number" id="rule-penalty" min="0" step="1" value="110" class="w-full rounded-xl px-3 py-2" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-neutral-400 mb-1">Meta individual da Gerência / Unidade (R$)</label>
+            <input type="number" id="rule-manager-goal" min="0" step="50" placeholder="Ex: 15000" class="w-full rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="saveWeekRules()" class="btn-primary px-4 py-2 rounded-xl text-xs">Salvar Regras do Ciclo</button>
+        </div>
+      </div>
+
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Tabela Life Massoterapia</h3>
@@ -748,9 +783,11 @@
     let lockedWeeksMap = {};
     let weekExemptionsMap = {};
     let weekPrizeOverridesMap = {};
+    let weekRulesMap = {};
     let personalGoalsMap = {};
     let pendingReceiptBase64 = "";
     let pendingDepositReceiptBase64 = "";
+    let lastFireworksKey = "";
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
@@ -814,11 +851,23 @@
       return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
     }
 
+    function getWeekRules(unit, weekStart) {
+      const r = weekRulesMap[`${unit}_${weekStart}`] || {};
+      return {
+        goalClients: Number(r.goalClients ?? 8),
+        endDay: r.endDay === "qua" ? "qua" : "qui",
+        fireworksGoal: Number(r.fireworksGoal ?? 8),
+        penalty: Number(r.penalty ?? 110),
+        managerGoal: Number(r.managerGoal ?? 0)
+      };
+    }
+
     // Remove domingo (0) e sábado (6) para terapeutas, gerência e dono
-    function getWeekDaysList(startStr) {
+    function getWeekDaysList(startStr, endDay = "qui") {
       const [y, m, d] = startStr.split("-").map(Number);
+      const maxDays = endDay === "qua" ? 6 : 7;
       const days = [];
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < maxDays; i++) {
         const dt = new Date(y, m - 1, d + i, 12, 0, 0);
         const dayOfWeek = dt.getDay();
         if (dayOfWeek !== 0 && dayOfWeek !== 6) {
@@ -1085,18 +1134,63 @@
       const deductionsToClinic = getClinicTherapistDeductionsTotal(uExpenses);
       if (!uSessions || uSessions.length === 0) return deductionsToClinic - clinicExp;
 
+      const rules = getWeekRules(unitName, weekStartStr);
       const uBruto = sumSessionsWithoutFee(uSessions);
       const uHouse = uSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const uStaff = staffList.filter(m => !m.unit || m.unit === unitName);
       let uPenalties = 0;
       uStaff.forEach(member => {
         const count = uSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
-        if (!isStaffExemptForWeek(member, weekStartStr) && count > 0 && count < 8) uPenalties += 110;
+        if (!isStaffExemptForWeek(member, weekStartStr) && count > 0 && count < rules.goalClients) uPenalties += rules.penalty;
       });
       const autoPrize = calculateWeeklyPrize(uBruto);
       const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
       return uHouse + uPenalties + deductionsToClinic - (200 + prize) - clinicExp;
+    }
+
+    function triggerTherapistFireworks(key) {
+      if (!currentUser || currentUser.role !== "therapist") return;
+      if (lastFireworksKey === key) return;
+      lastFireworksKey = key;
+
+      const canvas = document.getElementById("fireworks-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove("hidden");
+
+      const particles = [];
+      const colors = ["#FFFFFF", "#34D399", "#FDE047", "#38BDF8", "#F472B6"];
+      [0.3, 0.7].forEach(rx => {
+        for (let i = 0; i < 36; i++) {
+          const angle = (Math.PI * 2 * i) / 36;
+          const speed = 1.8 + Math.random() * 4.2;
+          particles.push({
+            x: canvas.width * rx, y: canvas.height * 0.35,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            alpha: 1, color: colors[i % colors.length]
+          });
+        }
+      });
+
+      const start = performance.now();
+      function frame(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.018;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (now - start < 2400 || particles.length > 0) requestAnimationFrame(frame);
+        else canvas.classList.add("hidden");
+      }
+      requestAnimationFrame(frame);
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -1255,7 +1349,8 @@
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
       const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
       const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
-      const weekDays = getWeekDaysList(week.startStr);
+      const rules = getWeekRules(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
+      const weekDays = getWeekDaysList(week.startStr, rules.endDay);
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
@@ -1297,6 +1392,7 @@
       const unitStaff = isAllUnits ? staffList : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
       const rows = unitStaff.map(member => {
         const unitLabel = member.unit || activeUnitFilter;
+        const rules = getWeekRules(unitLabel, week.startStr);
         const mySessions = weekSessions.filter(s => (s.therapist === member.name || s.partner === member.name) && (!isAllUnits || !member.unit || s.unit === member.unit));
         const count = mySessions.length;
         const grossComm = mySessions.reduce((acc, s) => {
@@ -1307,7 +1403,7 @@
         const valesSum = weekExpenses.filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const deductionsSum = weekExpenses.filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const reembolsoSum = weekExpenses.filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
-        const penalty = (!isStaffExemptForWeek(member, week.startStr) && count > 0 && count < 8) ? 110 : 0;
+        const penalty = (!isStaffExemptForWeek(member, week.startStr) && count > 0 && count < rules.goalClients) ? rules.penalty : 0;
         const uBruto = isAllUnits ? sumSessionsWithoutFee(weekSessions.filter(s => s.unit === unitLabel)) : sumSessionsWithoutFee(weekSessions);
         const overrideObj = weekPrizeOverridesMap[`${unitLabel}_${week.startStr}`];
         const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : calculateWeeklyPrize(uBruto);
@@ -1319,7 +1415,7 @@
         if (valesSum > 0) details.push(`desc. ${formatBRL(valesSum)} de vale`);
         if (deductionsSum > 0) details.push(`desc. ${formatBRL(deductionsSum)} p/ clínica`);
         if (reembolsoSum > 0) details.push(`+${formatBRL(reembolsoSum)} reembolso`);
-        if (penalty > 0) details.push(`-R$ 110 meta`);
+        if (penalty > 0) details.push(`-${formatBRL(penalty)} meta`);
         if (managerExtra > 0) details.push(`+${formatBRL(managerExtra)} gerência/prêmio`);
 
         return { name: member.name, unitLabel, totalPerson, detailsText: details.join(" • ") };
@@ -1357,6 +1453,12 @@
         } else {
           setDoc(doc(db, "config", "geral"), appSettings).catch(() => {});
         }
+      });
+
+      onSnapshot(collection(db, "regras_semana"), (snap) => {
+        weekRulesMap = {};
+        snap.docs.forEach(d => { weekRulesMap[d.id] = d.data(); });
+        if (currentUser) renderAll();
       });
 
       onSnapshot(collection(db, "semanas_fechadas"), (snap) => {
@@ -1512,6 +1614,7 @@
       navGrid.classList.toggle("grid-cols-3", isAdmin);
       navGrid.classList.toggle("grid-cols-2", !isAdmin);
 
+      document.getElementById("manager-week-rules-box").classList.toggle("hidden", !isAdmin);
       document.getElementById("manager-notice-editor").classList.toggle("hidden", !isAdmin);
       document.getElementById("manager-settings-box").classList.toggle("hidden", !isAdmin);
       document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
@@ -1523,6 +1626,23 @@
       populateStaffDropdowns();
       renderAll();
       switchTab(isOwner ? "executive" : "sessions");
+    };
+
+    window.saveWeekRules = async () => {
+      if (!isAdminRole(currentUser?.role)) return;
+      const unit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      const week = getSelectedWeekBounds();
+      await setDoc(doc(db, "regras_semana", `${unit}_${week.startStr}`), {
+        unit,
+        weekStart: week.startStr,
+        goalClients: Math.max(1, Number(document.getElementById("rule-goal-clients").value || 8)),
+        endDay: document.getElementById("rule-end-day").value === "qua" ? "qua" : "qui",
+        fireworksGoal: Math.max(1, Number(document.getElementById("rule-fireworks-goal").value || 8)),
+        penalty: Math.max(0, Number(document.getElementById("rule-penalty").value || 110)),
+        managerGoal: Math.max(0, Number(document.getElementById("rule-manager-goal").value || 0)),
+        updatedAt: Date.now()
+      }, { merge: true });
+      alert("Regras do ciclo salvas.");
     };
 
     window.toggleSplitPaymentBox = () => {
@@ -1872,6 +1992,12 @@
       if (editId) await updateDoc(doc(db, "atendimentos", editId), { ...payload, updatedAt: Date.now(), updatedBy: currentUser.name });
       else await addDoc(collection(db, "atendimentos"), { ...payload, unit: targetUnit, createdAt: Date.now() });
       closeModal("session-modal");
+
+      if (!editId && currentUser.role === "therapist") {
+        const rules = getWeekRules(targetUnit, sessionWeek.startStr);
+        const countAfter = sessionsList.filter(s => s.unit === targetUnit && s.date >= sessionWeek.startStr && s.date <= sessionWeek.endStr && (s.therapist === therapist || s.partner === therapist)).length + 1;
+        if (countAfter >= rules.fireworksGoal) triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`);
+      }
     };
 
     window.deleteSession = async (id) => { if (confirm("Deseja realmente excluir este lançamento?")) await deleteDoc(doc(db, "atendimentos", id)); };
@@ -1905,10 +2031,19 @@
 
     function renderAll() {
       const week = getSelectedWeekBounds();
-      document.getElementById("week-range-label").innerText = week.label;
+      const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+      const rules = getWeekRules(targetUnit, week.startStr);
+      document.getElementById("week-range-label").innerText = `${week.label} • Fecha ${rules.endDay === "qua" ? "Qua" : "Qui"}`;
+      document.getElementById("rules-unit-label").innerText = targetUnit;
+      document.getElementById("rule-goal-clients").value = rules.goalClients;
+      document.getElementById("rule-end-day").value = rules.endDay;
+      document.getElementById("rule-fireworks-goal").value = rules.fireworksGoal;
+      document.getElementById("rule-penalty").value = rules.penalty;
+      document.getElementById("rule-manager-goal").value = rules.managerGoal || "";
+
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const locked = isWeekLocked(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
+      const locked = isWeekLocked(targetUnit, week.startStr);
       document.getElementById("week-lock-badge").classList.toggle("hidden", !locked);
       if (document.getElementById("btn-toggle-week-lock")) document.getElementById("btn-toggle-week-lock").innerText = locked ? "🔓 Reabrir Semana" : "🔒 Travar Semana";
       const btnNew = document.getElementById("btn-new-session");
@@ -1920,8 +2055,8 @@
       const unitDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
 
       if (currentUser.role === "owner") renderExecutiveDashboard(week, unitSessions, unitExpenses, unitDeposits);
-      renderAuditAlerts(unitSessions);
-      renderSessionsAndKPIs(week, unitSessions, unitExpenses);
+      renderAuditAlerts(unitSessions, rules);
+      renderSessionsAndKPIs(week, unitSessions, unitExpenses, rules);
       renderFinance();
     }
 
@@ -1967,12 +2102,9 @@
         const unitStats = ALL_UNITS.map(uName => {
           const uSess = weekSessions.filter(s => s.unit === uName);
           const uExp = weekExpenses.filter(e => e.unit === uName);
-          const uDep = weekDeposits.filter(d => d.unit === uName);
           const uWeekSum = sumSessionsWithoutFee(uSess);
           const uClinicTotal = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
-          const uExpectedDep = Math.max(0, uSess.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0) - getWeekCashOutflows(uExp));
-          const uPendingDep = Math.max(0, uExpectedDep - uDep.reduce((acc, d) => acc + Number(d.amount || 0), 0));
-          return { name: uName, count: uSess.length, weekSum: uWeekSum, clinicTotal: uClinicTotal, expectedDep: uExpectedDep, pendingDep: uPendingDep };
+          return { name: uName, count: uSess.length, weekSum: uWeekSum, clinicTotal: uClinicTotal };
         }).sort((a, b) => b.weekSum - a.weekSum);
         const maxSum = Math.max(1, ...unitStats.map(u => u.weekSum));
         document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => `
@@ -2019,7 +2151,7 @@
       `;
     }
 
-    function renderAuditAlerts(weekSessions) {
+    function renderAuditAlerts(weekSessions, rules) {
       const box = document.getElementById("audit-alerts-box");
       if (currentUser.role !== "manager" || activeUnitFilter === "ALL") { box.classList.add("hidden"); return; }
       const week = getSelectedWeekBounds();
@@ -2029,15 +2161,16 @@
       staffList.filter(s => !s.unit || s.unit === activeUnitFilter).forEach(m => {
         if (isStaffExemptForWeek(m, week.startStr)) return;
         const c = weekSessions.filter(s => s.therapist === m.name || s.partner === m.name).length;
-        if (c >= 6 && c < 8) alerts.push(`Alerta de Meta: ${escapeHtml(m.name)} com ${c}/8 atendimentos.`);
+        if (c >= Math.max(1, rules.goalClients - 2) && c < rules.goalClients) alerts.push(`Alerta de Meta: ${escapeHtml(m.name)} com ${c}/${rules.goalClients} atendimentos.`);
       });
       box.classList.toggle("hidden", alerts.length === 0);
       box.innerHTML = alerts.map(a => `<div class="bg-neutral-900 border border-white/40 rounded-xl px-3.5 py-2.5 text-xs">⚠ ${a}</div>`).join("");
     }
 
-    function renderSessionsAndKPIs(week, weekSessions, weekExpenses = []) {
+    function renderSessionsAndKPIs(week, weekSessions, weekExpenses = [], rules) {
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const targetUnit = isAllUnits ? "Botafogo" : activeUnitFilter;
       const visibleSessions = isAdmin ? weekSessions : weekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
       const kpiContainer = document.getElementById("kpi-container");
 
@@ -2046,11 +2179,23 @@
         const totalForClinic = isAllUnits
           ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
           : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+        const mgrTarget = Number(rules.managerGoal || 0);
+        const mgrPct = mgrTarget > 0 ? Math.min(100, Math.round((weekBrutoTotal / mgrTarget) * 100)) : 0;
+        const mgrMissing = Math.max(0, mgrTarget - weekBrutoTotal);
+
         kpiContainer.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(weekSessions, weekExpenses))}</p></div>
-            <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p></div>
-            <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p></div>
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(weekSessions, weekExpenses))}</p></div>
+              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p></div>
+              <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p></div>
+            </div>
+            ${mgrTarget > 0 ? `
+              <div class="glass-card rounded-xl p-3 text-xs space-y-1.5">
+                <div class="flex justify-between"><span class="text-neutral-400 uppercase text-[10px] font-semibold">Meta Individual Gerência / Unidade</span><strong class="text-white">${mgrPct}% • ${mgrMissing === 0 ? "Meta batida ✓" : `Falta ${formatBRL(mgrMissing)}`}</strong></div>
+                <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden"><div class="bg-emerald-400 h-1.5" style="width:${mgrPct}%"></div></div>
+              </div>
+            ` : ""}
           </div>
         `;
       } else {
@@ -2061,38 +2206,45 @@
         const myDeductions = myExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const isExempt = isStaffExemptForWeek(staffList.find(m => m.name === currentUser.name), week.startStr);
-        const penalty = (!isExempt && myCount > 0 && myCount < 8) ? 110 : 0;
+        const penalty = (!isExempt && myCount > 0 && myCount < rules.goalClients) ? rules.penalty : 0;
         const valorLiquidoSemana = getValorLiquidoSemana(grossComm, myDeductions);
         const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales);
         const goalTarget = getPersonalGoalTarget(currentUser.unit || "Botafogo", week.startStr, currentUser.name);
+        const pct = goalTarget > 0 ? Math.min(100, Math.round((netToReceive / goalTarget) * 100)) : 0;
+        const missing = Math.max(0, goalTarget - netToReceive);
 
         kpiContainer.innerHTML = `
           <div class="glass-card-elevated rounded-2xl p-4 space-y-3">
             <div class="grid grid-cols-2 gap-3">
-              <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Meta Semanal (8 Clientes)</p><p class="text-xl font-bold text-white mt-0.5">${isExempt ? myCount : `${myCount} / 8`}</p></div>
+              <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Meta Semanal (${rules.goalClients} Clientes)</p><p class="text-xl font-bold text-white mt-0.5">${isExempt ? myCount : `${myCount} / ${rules.goalClients}`}</p></div>
               <div class="bg-black border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber</p><p class="text-xl font-bold text-white mt-0.5">${formatBRL(netToReceive)}</p></div>
             </div>
-            <div class="bg-black border border-neutral-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs text-neutral-300">Minha Meta (R$):</span>
-              <div class="flex items-center gap-1.5">
+            <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-neutral-300">Minha Meta (R$):</span>
+                <strong class="text-white">${goalTarget > 0 ? `${pct}% • ${missing === 0 ? "Meta batida ✓" : `Falta ${formatBRL(missing)}`}` : "Sem meta"}</strong>
+              </div>
+              ${goalTarget > 0 ? `<div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden"><div class="bg-emerald-400 h-1.5" style="width:${pct}%"></div></div>` : ""}
+              <div class="flex items-center gap-1.5 pt-1">
                 <input id="personal-goal-input" type="number" min="0" step="50" value="${goalTarget || ""}" onchange="savePersonalGoal('${escapeHtml(currentUser.unit)}', '${week.startStr}', '${escapeHtml(currentUser.name)}')" class="w-28 rounded-lg px-2.5 py-1.5 text-xs" />
                 <button type="button" onclick="savePersonalGoal('${escapeHtml(currentUser.unit)}', '${week.startStr}', '${escapeHtml(currentUser.name)}')" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">Guardar Meta</button>
               </div>
             </div>
           </div>
         `;
+        if (myCount >= rules.fireworksGoal) triggerTherapistFireworks(`${currentUser.unit}_${week.startStr}_${currentUser.name}`);
       }
 
       renderTherapistMonthComparison(week);
 
-      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr).map(dayStr => {
+      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr, rules.endDay).map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
         const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
         const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
         const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
         const dayCash = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
-        const canAddOnDay = isAdmin || !isWeekLocked(isAllUnits ? "Botafogo" : activeUnitFilter, week.startStr);
+        const canAddOnDay = isAdmin || !isWeekLocked(targetUnit, week.startStr);
 
         const itemsHtml = daySessions.length ? daySessions.map((s, idx) => {
           const comms = getSessionCommissions(s);
