@@ -854,7 +854,6 @@
       };
     }
 
-    // Remove domingo (0) e sábado (6) mantendo o ciclo Sex–Qui (dias sem atendimento ficam em branco)
     function getWeekDaysList(startStr) {
       const [y, m, d] = startStr.split("-").map(Number);
       const days = [];
@@ -1032,6 +1031,23 @@
       return dualSum > 0 ? dualSum : 0;
     }
 
+    // Caixinha exibida no badge verde da terapeuta (dividida quando há dupla/4 mãos sem tip1/tip2 separados)
+    function getSessionTipForTherapist(s, therapistName) {
+      const totalTip = getSessionTipValue(s);
+      if (totalTip <= 0) return 0;
+      if (s.partner) {
+        const t1 = Number(s.tip1);
+        const t2 = Number(s.tip2);
+        const hasSplitExplicit = (!Number.isNaN(t1) && t1 > 0) || (!Number.isNaN(t2) && t2 > 0);
+        if (hasSplitExplicit) {
+          if (s.therapist === therapistName) return Math.max(0, t1 || 0);
+          if (s.partner === therapistName) return Math.max(0, t2 || 0);
+        }
+        return totalTip / 2;
+      }
+      return totalTip;
+    }
+
     function getSessionTipPayment(s) {
       return s.tipPayment || s.payment || "A";
     }
@@ -1106,13 +1122,14 @@
 
     function getSessionCommissions(s) {
       const massageVal = getSessionMassageValue(s);
-      const t1 = Number(s.tip1 ?? s.tip ?? 0);
-      const t2 = Number(s.tip2 ?? 0);
+      const totalTip = getSessionTipValue(s);
       if (s.partner) {
         const share = massageVal / 3;
+        const t1 = (s.tip1 !== undefined && s.tip1 !== null && Number(s.tip1) > 0) ? Number(s.tip1) : (totalTip / 2);
+        const t2 = (s.tip2 !== undefined && s.tip2 !== null && Number(s.tip2) > 0) ? Number(s.tip2) : (totalTip / 2);
         return { comm1: share + t1, comm2: share + t2 };
       }
-      return { comm1: (massageVal * 0.5) + t1, comm2: 0 };
+      return { comm1: (massageVal * 0.5) + totalTip, comm2: 0 };
     }
 
     function getSessionHouseShare(s) {
@@ -1389,7 +1406,7 @@
           const comms = getSessionCommissions(s);
           return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
         }, 0);
-        const tipsMember = mySessions.reduce((acc, s) => s.partner ? acc + Number((s.therapist === member.name ? s.tip1 : s.partner === member.name ? s.tip2 : 0) ?? 0) : acc + (s.therapist === member.name ? Number(s.tip ?? s.tip1 ?? 0) : 0), 0);
+        const tipsMember = mySessions.reduce((acc, s) => acc + getSessionTipForTherapist(s, member.name), 0);
         const valesSum = weekExpenses.filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const deductionsSum = weekExpenses.filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const reembolsoSum = weekExpenses.filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -2159,14 +2176,17 @@
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
       const targetUnit = isAllUnits ? "Botafogo" : activeUnitFilter;
-      const visibleSessions = isAdmin ? weekSessions : weekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
+      const weekDays = getWeekDaysList(week.startStr);
+      const weekDaysSet = new Set(weekDays);
+      const scopedWeekSessions = weekSessions.filter(s => weekDaysSet.has(s.date));
+      const visibleSessions = isAdmin ? scopedWeekSessions : scopedWeekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
       const kpiContainer = document.getElementById("kpi-container");
 
       if (isAdmin) {
-        const weekBrutoTotal = sumSessionsWithoutFee(weekSessions);
+        const weekBrutoTotal = sumSessionsWithoutFee(scopedWeekSessions);
         const totalForClinic = isAllUnits
-          ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
-          : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+          ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, scopedWeekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
+          : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, scopedWeekSessions, weekExpenses);
         const mgrTarget = Number(rules.managerGoal || 0);
         const mgrPct = mgrTarget > 0 ? Math.min(100, Math.round((weekBrutoTotal / mgrTarget) * 100)) : 0;
         const mgrMissing = Math.max(0, mgrTarget - weekBrutoTotal);
@@ -2174,9 +2194,9 @@
         kpiContainer.innerHTML = `
           <div class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(weekSessions, weekExpenses))}</p></div>
+              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(scopedWeekSessions, weekExpenses))}</p></div>
               <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p></div>
-              <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p></div>
+              <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${scopedWeekSessions.length}</p></div>
             </div>
             ${mgrTarget > 0 ? `
               <div class="glass-card rounded-xl p-3 text-xs space-y-1.5">
@@ -2225,7 +2245,7 @@
 
       renderTherapistMonthComparison(week);
 
-      document.getElementById("sessions-list").innerHTML = getWeekDaysList(week.startStr).map(dayStr => {
+      document.getElementById("sessions-list").innerHTML = weekDays.map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
         const dayMassageSum = daySessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
@@ -2237,7 +2257,7 @@
         const itemsHtml = daySessions.length ? daySessions.map((s, idx) => {
           const comms = getSessionCommissions(s);
           const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
-          const tipVal = getSessionTipValue(s);
+          const tipBadgeVal = isAdmin ? getSessionTipValue(s) : getSessionTipForTherapist(s, currentUser.name);
           const displayValue = isAdmin ? formatBRL(getSessionValueWithoutFee(s)) : formatBRL(myComm);
           return `
             <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between gap-3">
@@ -2247,7 +2267,7 @@
                   <span class="text-xs font-bold text-white">${escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${escapeHtml(getPaymentLabel(s))}</span>
-                  ${tipVal > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">Caixinha ${formatBRL(tipVal)}</span>` : ""}
+                  ${tipBadgeVal > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">Caixinha ${formatBRL(tipBadgeVal)}</span>` : ""}
                 </div>
                 <p class="text-xs text-neutral-400"><span class="text-neutral-200">${escapeHtml(s.time)}</span> • <span class="text-neutral-200">${escapeHtml(s.service)}</span>${s.client ? ` • ${escapeHtml(s.client)}` : ""}</p>
               </div>
