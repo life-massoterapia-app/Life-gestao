@@ -1281,20 +1281,7 @@
       return uHouse + uPenalties - managerFee - clinicExp;
     }
 
-    function hasClinicHitGoal(unitName, weekStartStr, weekSessions, rules) {
-      const clinicBruto = sumSessionsWithoutFee(weekSessions);
-      const mgrGoal = Number(rules.managerGoal || 0);
-      if (mgrGoal > 0) {
-        return clinicBruto >= mgrGoal;
-      }
-      const unitStaff = staffList.filter(m => (!m.unit || m.unit === unitName) && !isStaffExemptForWeek(m, weekStartStr));
-      if (unitStaff.length === 0) return false;
-      const totalRequiredClients = unitStaff.length * Number(rules.goalClients || 8);
-      return weekSessions.length >= totalRequiredClients;
-    }
-
-    function triggerTherapistFireworks(key, clinicHitGoal) {
-      if (!clinicHitGoal) return;
+    function triggerTherapistFireworks(key) {
       if (!currentUser || currentUser.role !== "therapist") return;
       if (lastFireworksKey === key) return;
       lastFireworksKey = key;
@@ -2461,9 +2448,8 @@
         const isExempt = isStaffExemptForWeek(memberObj, sessionWeek.startStr);
         const weekSessAfter = sessionsList.filter(s => s.unit === targetUnit && s.date >= sessionWeek.startStr && s.date <= sessionWeek.endStr);
         const countAfter = weekSessAfter.filter(s => s.therapist === therapist || s.partner === therapist).length + 1;
-        const clinicHitGoal = hasClinicHitGoal(targetUnit, sessionWeek.startStr, [...weekSessAfter, payload], rules);
-        if (!isExempt && countAfter >= rules.fireworksGoal && clinicHitGoal) {
-          triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`, true);
+        if (!isExempt && countAfter >= rules.fireworksGoal) {
+          triggerTherapistFireworks(`${targetUnit}_${sessionWeek.startStr}_${therapist}`);
         }
       }
     };
@@ -2732,9 +2718,8 @@
             </div>
           </div>
         `;
-        const clinicHitGoal = hasClinicHitGoal(targetUnit, week.startStr, scopedWeekSessions, rules);
-        if (!isExempt && myCount >= rules.fireworksGoal && clinicHitGoal) {
-          triggerTherapistFireworks(`${currentUser.unit}_${week.startStr}_${currentUser.name}`, true);
+        if (!isExempt && myCount >= rules.fireworksGoal) {
+          triggerTherapistFireworks(`${currentUser.unit}_${week.startStr}_${currentUser.name}`);
         }
       }
 
