@@ -140,7 +140,7 @@
   <!-- PAINEL PRINCIPAL LOGADO -->
   <main id="app-screen" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-5">
     <div class="glass-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs text-neutral-400">Ciclo:</span>
         <select id="week-selector" onchange="handleWeekChange()" class="rounded-lg px-2.5 py-1.5 text-xs font-medium">
           <option value="0">Semana Atual (Sex–Qui)</option>
@@ -148,8 +148,14 @@
           <option value="-2">2 Semanas Atrás</option>
           <option value="-3">3 Semanas Atrás</option>
           <option value="custom">Escolher Data Específica...</option>
+          <option value="period">Período Livre (Entrada / Saída)</option>
         </select>
         <input type="date" id="custom-week-date" onchange="renderAll()" class="hidden rounded-lg px-2 py-1 text-xs" />
+        <div id="custom-period-box" class="hidden flex items-center gap-1.5 text-xs">
+          <input type="date" id="period-start-date" onchange="handlePeriodChange()" class="rounded-lg px-2 py-1 text-xs" title="Data de entrada" />
+          <span class="text-neutral-400">até</span>
+          <input type="date" id="period-end-date" onchange="handlePeriodChange()" class="rounded-lg px-2 py-1 text-xs" title="Data de saída" />
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <span id="week-lock-badge" class="hidden text-[10px] uppercase tracking-wider px-2 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold">🔒 Semana Fechada</span>
@@ -173,19 +179,20 @@
     <section id="tab-executive" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold tracking-wide">Resumo da Semana</h2>
+          <h2 class="text-base font-bold tracking-wide">Resumo da Semana / Período</h2>
           <p class="text-xs text-neutral-400" id="exec-subtitle">Leitura simples para conferência do caixa, equipe e depósitos</p>
         </div>
         <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">Baixar Planilha (CSV)</button>
       </div>
 
       <div id="exec-kpis-box"></div>
+      <div id="owner-period-comparison-box" class="glass-card rounded-2xl p-4 space-y-3"></div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Dinheiro (Espécie) — Total, Por Dia e Depósitos</h3>
-            <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro na semana, dia a dia e foto do comprovante</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro no período, dia a dia e foto do comprovante</p>
           </div>
           <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Espécie</span>
         </div>
@@ -208,9 +215,9 @@
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total de Cada Terapeuta</h3>
-            <p class="text-[10px] text-neutral-400 mt-0.5">Atendimentos da semana e valor final de cada uma no acerto</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Atendimentos do período e valor final de cada uma no acerto</p>
           </div>
-          <span class="text-[10px] text-neutral-400">Semana</span>
+          <span class="text-[10px] text-neutral-400">Período</span>
         </div>
         <div id="exec-therapists-breakdown" class="space-y-2"></div>
       </div>
@@ -230,7 +237,7 @@
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Resumo das 10 Unidades</h3>
-            <p class="text-[10px] text-neutral-400 mt-0.5">Total da semana, total da clínica e situação do depósito em dinheiro</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Total do período, total da clínica e situação do depósito em dinheiro</p>
           </div>
           <span class="text-[10px] text-neutral-400">Rede</span>
         </div>
@@ -270,6 +277,7 @@
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
+      <div id="manager-period-comparison-box" class="glass-card rounded-2xl p-4 space-y-3"></div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
@@ -309,7 +317,7 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos, Vales & Descontos da Semana</h3>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos, Vales & Descontos do Período</h3>
           <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa / Ajuste</button>
         </div>
         <div id="expenses-list" class="space-y-2"></div>
@@ -561,7 +569,7 @@
             </div>
             <div>
               <label class="block text-neutral-400 mb-1">Parte 2 (R$)</label>
-              <input type="number" id="sess-pay2-amount" min="0" step="0.01" placeholder="0.00" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
+              <input type="number" id="sess-pay2-amount" min="0" step="0.01" placeholder="0.00" oninput="syncSplitRemaining(); updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2" />
             </div>
           </div>
           <p id="split-payment-status" class="text-[10px] text-neutral-400"></p>
@@ -830,18 +838,21 @@
       return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
     }
 
+    function parseDateLocal(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
     function formatDateWithWeekday(dateStr) {
       if (!dateStr) return "";
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const dt = new Date(y, m - 1, d, 12, 0, 0);
-      return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} (${WEEKDAYS_SHORT[dt.getDay()]})`;
+      const dt = parseDateLocal(dateStr);
+      return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")} (${WEEKDAYS_SHORT[dt.getDay()]})`;
     }
 
     function formatFullDayCardTitle(dateStr) {
       if (!dateStr) return "";
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const dt = new Date(y, m - 1, d, 12, 0, 0);
-      return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+      const dt = parseDateLocal(dateStr);
+      return `${WEEKDAYS_FULL[dt.getDay()]} • ${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
     }
 
     function getWeekRules(unit, weekStart) {
@@ -854,24 +865,56 @@
       };
     }
 
-    function getWeekDaysList(startStr) {
-      const [y, m, d] = startStr.split("-").map(Number);
+    function isBusinessWeekdayStr(dateStr) {
+      if (!dateStr) return false;
+      const dow = parseDateLocal(dateStr).getDay();
+      return dow !== 0 && dow !== 6;
+    }
+
+    function getWeekDaysList(startStr, endStr = null) {
+      const startDt = parseDateLocal(startStr);
+      if (endStr) {
+        const endDt = parseDateLocal(endStr);
+        const days = [];
+        const cur = new Date(startDt);
+        while (cur <= endDt) {
+          const dow = cur.getDay();
+          if (dow !== 0 && dow !== 6) days.push(toLocalDateStr(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        return days;
+      }
       const days = [];
       for (let i = 0; i < 7; i++) {
-        const dt = new Date(y, m - 1, d + i, 12, 0, 0);
-        const dayOfWeek = dt.getDay();
-        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-          days.push(toLocalDateStr(dt));
-        }
+        const dt = new Date(startDt);
+        dt.setDate(startDt.getDate() + i);
+        const dow = dt.getDay();
+        if (dow !== 0 && dow !== 6) days.push(toLocalDateStr(dt));
       }
       return days;
     }
 
-    function isBusinessWeekdayStr(dateStr) {
+    function isDateInRange(dateStr, startStr, endStr, isCustomPeriod = false, weekDaysSet = null) {
       if (!dateStr) return false;
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const dow = new Date(y, m - 1, d, 12, 0, 0).getDay();
-      return dow !== 0 && dow !== 6;
+      if (isCustomPeriod) {
+        return dateStr >= startStr && dateStr <= endStr && isBusinessWeekdayStr(dateStr);
+      }
+      if (weekDaysSet) return weekDaysSet.has(dateStr);
+      return dateStr >= startStr && dateStr <= endStr && isBusinessWeekdayStr(dateStr);
+    }
+
+    function getPreviousEquivalentRange(startStr, endStr) {
+      const startDt = parseDateLocal(startStr);
+      const endDt = parseDateLocal(endStr);
+      const diffDays = Math.max(1, Math.round((endDt - startDt) / 86400000) + 1);
+      const prevEnd = new Date(startDt);
+      prevEnd.setDate(startDt.getDate() - 1);
+      const prevStart = new Date(prevEnd);
+      prevStart.setDate(prevEnd.getDate() - (diffDays - 1));
+      const pStartStr = toLocalDateStr(prevStart);
+      const pEndStr = toLocalDateStr(prevEnd);
+      const label = `${parseDateLocal(pStartStr).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}–${parseDateLocal(pEndStr).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
+      return { startStr: pStartStr, endStr: pEndStr, label, days: diffDays };
     }
 
     function getWeekBoundsForDate(baseDate) {
@@ -883,17 +926,26 @@
       return {
         startStr: toLocalDateStr(friday),
         endStr: toLocalDateStr(thursday),
-        label: `${friday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Sex) até ${thursday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Qui)`
+        label: `${friday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Sex) até ${thursday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Qui)`,
+        isCustomPeriod: false
       };
     }
 
     function getSelectedWeekBounds() {
       const mode = document.getElementById("week-selector").value;
+      if (mode === "period") {
+        const today = getTodayStr();
+        let startStr = document.getElementById("period-start-date")?.value || today;
+        let endStr = document.getElementById("period-end-date")?.value || startStr;
+        if (endStr < startStr) [startStr, endStr] = [endStr, startStr];
+        const sLabel = parseDateLocal(startStr).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+        const eLabel = parseDateLocal(endStr).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+        return { startStr, endStr, label: `${sLabel} até ${eLabel}`, isCustomPeriod: true };
+      }
       if (mode === "custom") {
         const customVal = document.getElementById("custom-week-date").value;
         if (customVal) {
-          const [y, m, d] = customVal.split("-").map(Number);
-          return getWeekBoundsForDate(new Date(y, m - 1, d));
+          return getWeekBoundsForDate(parseDateLocal(customVal));
         }
       }
       const target = new Date();
@@ -914,11 +966,9 @@
     }
 
     function getMonthWeeksList(startStr, endStr) {
-      const [sy, sm, sd] = startStr.split("-").map(Number);
-      const [ey, em, ed] = endStr.split("-").map(Number);
-      const monthEnd = new Date(ey, em - 1, ed, 12, 0, 0);
-      const cursor = getWeekBoundsForDate(new Date(sy, sm - 1, sd, 12, 0, 0));
-      let curFriday = new Date(Number(cursor.startStr.split("-")[0]), Number(cursor.startStr.split("-")[1]) - 1, Number(cursor.startStr.split("-")[2]), 12, 0, 0);
+      const monthEnd = parseDateLocal(endStr);
+      const cursor = getWeekBoundsForDate(parseDateLocal(startStr));
+      let curFriday = parseDateLocal(cursor.startStr);
       const weeks = [];
       let idx = 1;
       while (curFriday <= monthEnd) {
@@ -1072,7 +1122,6 @@
       return Math.max(0, charged - tip - fee);
     }
 
-    // Cartão/Pix soma apenas o valor da massagem + caixinha, sem contar os R$ 30 da taxa
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
       let total = parts.reduce((acc, p) => {
@@ -1108,17 +1157,10 @@
       return (weekExpenses || []).filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
 
-    function getTherapistDeductionForRange(unitName, therapistName, startStr, endStr) {
-      return expensesList
-        .filter(e => e.type === "desconto_clinica" && e.therapist === therapistName && (!unitName || e.unit === unitName) && e.date >= startStr && e.date <= endStr)
-        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-    }
-
     function getValorLiquidoSemana(grossAmount, deductionAmount) {
       return Math.max(0, Number(grossAmount || 0) - Number(deductionAmount || 0));
     }
 
-    // Saídas do dinheiro em espécie: despesas da clínica + vales retirados do caixa em dinheiro
     function getWeekCashOutflows(weekExpenses) {
       return (weekExpenses || []).filter(e => e.type === "casa" || e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
     }
@@ -1368,7 +1410,7 @@
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
       const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
       const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
-      const weekDays = getWeekDaysList(week.startStr);
+      const weekDays = getWeekDaysList(week.startStr, week.isCustomPeriod ? week.endStr : null);
 
       const daysRowsHtml = weekDays.map(dayStr => {
         const dayCashIn = weekSessions.filter(s => s.date === dayStr).reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
@@ -1398,7 +1440,7 @@
 
       return `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas/vales: ${formatBRL(cashAfterOutflows)}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro no Período</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas/vales: ${formatBRL(cashAfterOutflows)}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span><strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong><span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registado" : "depósitos registados"}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span><strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong><span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span></div>
         </div>
@@ -1421,11 +1463,11 @@
         const valesSum = weekExpenses.filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const deductionsSum = weekExpenses.filter(e => e.type === "desconto_clinica" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const reembolsoSum = weekExpenses.filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel)).reduce((acc, e) => acc + Number(e.amount || 0), 0);
-        const penalty = (!isStaffExemptForWeek(member, week.startStr) && count > 0 && count < rules.goalClients) ? rules.penalty : 0;
+        const penalty = (!week.isCustomPeriod && !isStaffExemptForWeek(member, week.startStr) && count > 0 && count < rules.goalClients) ? rules.penalty : 0;
         const uBruto = isAllUnits ? sumSessionsWithoutFee(weekSessions.filter(s => s.unit === unitLabel)) : sumSessionsWithoutFee(weekSessions);
         const overrideObj = weekPrizeOverridesMap[`${unitLabel}_${week.startStr}`];
         const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : calculateWeeklyPrize(uBruto);
-        const managerExtra = (!isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
+        const managerExtra = (!week.isCustomPeriod && !isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
         const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum - deductionsSum + managerExtra);
 
         const details = [`${count} ${count === 1 ? "atendimento" : "atendimentos"}`];
@@ -1448,7 +1490,7 @@
               <div class="flex items-center gap-1.5 flex-wrap"><strong class="text-white text-sm">${escapeHtml(r.name)}</strong>${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(r.unitLabel)}</span>` : ""}</div>
               <span class="text-[10px] text-neutral-400 block mt-0.5">${escapeHtml(r.detailsText)}</span>
             </div>
-            <div class="text-right shrink-0"><strong class="text-sm text-white">${formatBRL(r.totalPerson)}</strong><span class="text-[10px] text-neutral-400 block">Total na semana</span></div>
+            <div class="text-right shrink-0"><strong class="text-sm text-white">${formatBRL(r.totalPerson)}</strong><span class="text-[10px] text-neutral-400 block">Total no período</span></div>
           </div>
         `).join("")}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
@@ -1458,9 +1500,94 @@
       `;
     }
 
+    function renderManagementComparison(boxId, week, scopedSessions) {
+      const box = document.getElementById(boxId);
+      if (!box || !currentUser || !isAdminRole(currentUser.role)) return;
+
+      const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const scopeLabel = isAllUnits ? "Todas as Unidades" : activeUnitFilter;
+      const prevRange = getPreviousEquivalentRange(week.startStr, week.endStr);
+
+      const prevSessions = sessionsList.filter(s =>
+        (isAllUnits || s.unit === activeUnitFilter) &&
+        isDateInRange(s.date, prevRange.startStr, prevRange.endStr, true)
+      );
+
+      const staffPool = isAllUnits ? staffList : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
+
+      const rows = staffPool.map(member => {
+        const memberSessions = scopedSessions.filter(s =>
+          (s.therapist === member.name || s.partner === member.name) &&
+          (!isAllUnits || !member.unit || s.unit === member.unit)
+        );
+        const prevMemberSessions = prevSessions.filter(s =>
+          (s.therapist === member.name || s.partner === member.name) &&
+          (!isAllUnits || !member.unit || s.unit === member.unit)
+        );
+        const count = memberSessions.length;
+        const prevCount = prevMemberSessions.length;
+        const gross = memberSessions.reduce((acc, s) => {
+          const comms = getSessionCommissions(s);
+          return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
+        }, 0);
+        const prevGross = prevMemberSessions.reduce((acc, s) => {
+          const comms = getSessionCommissions(s);
+          return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
+        }, 0);
+        const diff = gross - prevGross;
+        return { name: member.name, unit: member.unit || activeUnitFilter, count, prevCount, gross, prevGross, diff };
+      }).sort((a, b) => b.gross - a.gross || b.count - a.count);
+
+      const maxGross = Math.max(1, ...rows.map(r => Math.max(r.gross, r.prevGross)));
+      const totalCurGross = rows.reduce((acc, r) => acc + r.gross, 0);
+      const totalPrevGross = rows.reduce((acc, r) => acc + r.prevGross, 0);
+      const totalDiff = totalCurGross - totalPrevGross;
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2 gap-2 flex-wrap">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Comparativo da Equipe • ${escapeHtml(scopeLabel)}</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">${week.isCustomPeriod ? "Período livre" : "Ciclo semanal"}: ${escapeHtml(week.label)} vs. anterior (${escapeHtml(prevRange.label)})</p>
+          </div>
+          <div class="text-right text-[10px]">
+            <span class="text-white font-semibold">${scopedSessions.length} atend. • ${formatBRL(totalCurGross)}</span>
+            <span class="block ${totalDiff >= 0 ? "text-emerald-300" : "text-amber-300"}">${totalDiff >= 0 ? "+" : ""}${formatBRL(totalDiff)} vs. anterior</span>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${rows.length ? rows.map(r => {
+            const diffBadge = r.diff >= 0
+              ? `<span class="text-[10px] text-emerald-300">+${formatBRL(r.diff)}</span>`
+              : `<span class="text-[10px] text-amber-300">${formatBRL(r.diff)}</span>`;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <strong class="text-white">${escapeHtml(r.name)}</strong>
+                    ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(r.unit)}</span>` : ""}
+                    <span class="text-[10px] text-neutral-400">ant.: ${r.prevCount}x (${formatBRL(r.prevGross)})</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${diffBadge}
+                    <span class="text-neutral-200">${r.count}x • <strong>${formatBRL(r.gross)}</strong></span>
+                  </div>
+                </div>
+                <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
+                  <div class="bg-white h-1.5 rounded-full" style="width:${r.gross > 0 ? Math.max(6, Math.round((r.gross / maxGross) * 100)) : 0}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("") : `<p class="text-xs text-neutral-500">Sem dados para o período selecionado.</p>`}
+        </div>
+      `;
+    }
+
     async function initSystem() {
       document.getElementById("header-user-info").innerText = "Pronto para acesso";
       document.getElementById("custom-week-date").value = getTodayStr();
+      const curBounds = getWeekBoundsForDate(new Date());
+      document.getElementById("period-start-date").value = curBounds.startStr;
+      document.getElementById("period-end-date").value = curBounds.endStr;
 
       onSnapshot(doc(db, "config", "geral"), (snap) => {
         if (snap.exists()) {
@@ -1726,11 +1853,38 @@
     window.toggleMethodInlineDrawer = (code) => { expandedMethodCode = expandedMethodCode === code ? null : code; renderAll(); };
     window.toggleFinanceMethodDrawer = (code) => { expandedFinanceMethodCode = expandedFinanceMethodCode === code ? null : code; renderFinance(); };
     window.switchOwnerUnitView = () => { if (currentUser.role === "owner") { activeUnitFilter = document.getElementById("owner-unit-switcher").value; expandedMethodCode = null; expandedFinanceMethodCode = null; syncSettingsPinInputs(); populateStaffDropdowns(); renderAll(); } };
-    window.handleWeekChange = () => { document.getElementById("custom-week-date").classList.toggle("hidden", document.getElementById("week-selector").value !== "custom"); renderAll(); };
+
+    window.handlePeriodChange = () => {
+      const startEl = document.getElementById("period-start-date");
+      const endEl = document.getElementById("period-end-date");
+      if (startEl.value && endEl.value && endEl.value < startEl.value) {
+        alert("A data de saída deve ser igual ou maior que a de entrada.");
+        endEl.value = startEl.value;
+      }
+      renderAll();
+    };
+
+    window.handleWeekChange = () => {
+      const mode = document.getElementById("week-selector").value;
+      document.getElementById("custom-week-date").classList.toggle("hidden", mode !== "custom");
+      const periodBox = document.getElementById("custom-period-box");
+      periodBox.classList.toggle("hidden", mode !== "period");
+      if (mode === "period") {
+        const startEl = document.getElementById("period-start-date");
+        const endEl = document.getElementById("period-end-date");
+        if (!startEl.value || !endEl.value) {
+          const cur = getWeekBoundsForDate(new Date());
+          startEl.value = cur.startStr;
+          endEl.value = cur.endStr;
+        }
+      }
+      renderAll();
+    };
 
     window.toggleWeekLock = async () => {
       if (!isAdminRole(currentUser.role) || activeUnitFilter === "ALL") return alert("Selecione uma unidade específica no topo.");
       const week = getSelectedWeekBounds();
+      if (week.isCustomPeriod) return alert("Travar semana só está disponível para ciclos semanais (Sex–Qui).");
       const docId = `${activeUnitFilter}_${week.startStr}`;
       const locked = isWeekLocked(activeUnitFilter, week.startStr);
       if (!locked && !confirm(`Travar o ciclo ${week.label} (${activeUnitFilter})?`)) return;
@@ -1761,7 +1915,7 @@
     window.openSessionModal = (prefill = null) => {
       const week = getSelectedWeekBounds();
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
-      if (!isAdminRole(currentUser.role) && isWeekLocked(targetUnit, week.startStr)) return alert("Esta semana já foi encerrada pela Gerência.");
+      if (!isAdminRole(currentUser.role) && !week.isCustomPeriod && isWeekLocked(targetUnit, week.startStr)) return alert("Esta semana já foi encerrada pela Gerência.");
 
       document.getElementById("sess-edit-id").value = "";
       document.getElementById("session-modal-title").innerText = "Registar Atendimento";
@@ -1990,8 +2144,7 @@
         );
       }
 
-      const [y, m, d] = date.split("-").map(Number);
-      const sessionWeek = getWeekBoundsForDate(new Date(y, m - 1, d));
+      const sessionWeek = getWeekBoundsForDate(parseDateLocal(date));
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
       if (!isAdminRole(currentUser.role) && isWeekLocked(targetUnit, sessionWeek.startStr)) return alert("A semana dessa data já foi encerrada.");
 
@@ -2058,7 +2211,7 @@
       const week = getSelectedWeekBounds();
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
       const rules = getWeekRules(targetUnit, week.startStr);
-      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
+      const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       document.getElementById("week-range-label").innerText = week.label;
       document.getElementById("rules-unit-label").innerText = targetUnit;
       setInputIfNotFocused("rule-goal-clients", rules.goalClients);
@@ -2068,14 +2221,18 @@
 
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const locked = isWeekLocked(targetUnit, week.startStr);
+      const locked = !week.isCustomPeriod && isWeekLocked(targetUnit, week.startStr);
       document.getElementById("week-lock-badge").classList.toggle("hidden", !locked);
-      if (document.getElementById("btn-toggle-week-lock")) document.getElementById("btn-toggle-week-lock").innerText = locked ? "🔓 Reabrir Semana" : "🔒 Travar Semana";
+      const btnLock = document.getElementById("btn-toggle-week-lock");
+      if (btnLock) {
+        btnLock.classList.toggle("hidden", week.isCustomPeriod);
+        btnLock.innerText = locked ? "🔓 Reabrir Semana" : "🔒 Travar Semana";
+      }
       const btnNew = document.getElementById("btn-new-session");
       btnNew.classList.toggle("opacity-50", !isAdmin && locked);
       btnNew.innerText = (!isAdmin && locked) ? "🔒 Semana Encerrada" : "+ Novo Atendimento";
 
-      const unitSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date)));
+      const unitSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet)));
       const unitExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
       const unitDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
 
@@ -2088,7 +2245,7 @@
     function renderExecutiveDashboard(week, weekSessions, weekExpenses = [], weekDeposits = []) {
       const isAllUnits = activeUnitFilter === "ALL";
       const scopeLabel = isAllUnits ? "Todas as Unidades" : `Unidade ${escapeHtml(activeUnitFilter)}`;
-      document.getElementById("exec-subtitle").innerText = isAllUnits ? `Ciclo ${week.label} • Todas as 10 unidades` : `Ciclo ${week.label} • ${activeUnitFilter}`;
+      document.getElementById("exec-subtitle").innerText = isAllUnits ? `${week.isCustomPeriod ? "Período" : "Ciclo"} ${week.label} • Todas as 10 unidades` : `${week.isCustomPeriod ? "Período" : "Ciclo"} ${week.label} • ${activeUnitFilter}`;
       const weekMassagesTotal = sumSessionsWithoutFee(weekSessions);
       const count = weekSessions.length;
       const totalForClinic = isAllUnits
@@ -2098,16 +2255,17 @@
       document.getElementById("exec-kpis-box").innerHTML = `
         <div class="hero-card rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-3 flex-wrap">
-            <div><p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold">Total para a Clínica • ${scopeLabel}</p><p class="text-2xl sm:text-3xl font-bold text-white mt-1">${formatBRL(totalForClinic)}</p><p class="text-[11px] text-neutral-400 mt-0.5">O que sobra para a clínica na semana após acertos, despesas e prémios</p></div>
+            <div><p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold">Total para a Clínica • ${scopeLabel}</p><p class="text-2xl sm:text-3xl font-bold text-white mt-1">${formatBRL(totalForClinic)}</p><p class="text-[11px] text-neutral-400 mt-0.5">O que sobra para a clínica no período após acertos, despesas e prémios</p></div>
             <div class="text-right"><span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-bold">${count} ${count === 1 ? "Atendimento" : "Atendimentos"}</span></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-neutral-800/90">
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p></div>
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Total Período</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p></div>
             <div class="bg-black/75 border border-neutral-800 rounded-xl p-3"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold text-white mt-0.5">${formatBRL(totalForClinic)}</p></div>
           </div>
         </div>
       `;
 
+      renderManagementComparison("owner-period-comparison-box", week, weekSessions);
       document.getElementById("exec-cash-deposits-box").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits);
       document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, { expandableMethods: true, activeExpandedCode: expandedMethodCode, toggleFnName: "toggleMethodInlineDrawer", weekExpenses });
 
@@ -2136,7 +2294,7 @@
           <div class="bg-black/80 border border-neutral-800/90 rounded-xl p-3 space-y-1.5">
             <div class="flex items-start justify-between gap-2 text-xs">
               <div><span class="text-neutral-500 font-semibold">#${idx + 1}</span> <span class="font-bold text-white text-sm">${escapeHtml(u.name)}</span> <span class="text-[11px] text-neutral-400">• ${u.count}</span></div>
-              <div class="text-right"><strong class="text-sm text-white block">Semana: ${formatBRL(u.weekSum)}</strong><span class="text-[10px] text-neutral-400">Clínica: ${formatBRL(u.clinicTotal)}</span></div>
+              <div class="text-right"><strong class="text-sm text-white block">Período: ${formatBRL(u.weekSum)}</strong><span class="text-[10px] text-neutral-400">Clínica: ${formatBRL(u.clinicTotal)}</span></div>
             </div>
             <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden"><div class="bg-white h-1.5 rounded-full" style="width: ${u.weekSum > 0 ? Math.max(4, Math.round((u.weekSum / maxSum) * 100)) : 0}%"></div></div>
           </div>
@@ -2187,11 +2345,13 @@
       const alerts = [];
       const seen = {};
       weekSessions.forEach(s => { const k = `${s.date}_${s.time}_${s.room}`; if (seen[k]) alerts.push(`Conflito de Sala: ${escapeHtml(s.room)} em ${formatDateWithWeekday(s.date)} às ${escapeHtml(s.time)}.`); seen[k] = true; });
-      staffList.filter(s => !s.unit || s.unit === activeUnitFilter).forEach(m => {
-        if (isStaffExemptForWeek(m, week.startStr)) return;
-        const c = weekSessions.filter(s => s.therapist === m.name || s.partner === m.name).length;
-        if (c >= Math.max(1, rules.goalClients - 2) && c < rules.goalClients) alerts.push(`Alerta de Meta: ${escapeHtml(m.name)} com ${c}/${rules.goalClients} atendimentos.`);
-      });
+      if (!week.isCustomPeriod) {
+        staffList.filter(s => !s.unit || s.unit === activeUnitFilter).forEach(m => {
+          if (isStaffExemptForWeek(m, week.startStr)) return;
+          const c = weekSessions.filter(s => s.therapist === m.name || s.partner === m.name).length;
+          if (c >= Math.max(1, rules.goalClients - 2) && c < rules.goalClients) alerts.push(`Alerta de Meta: ${escapeHtml(m.name)} com ${c}/${rules.goalClients} atendimentos.`);
+        });
+      }
       box.classList.toggle("hidden", alerts.length === 0);
       box.innerHTML = alerts.map(a => `<div class="bg-neutral-900 border border-white/40 rounded-xl px-3.5 py-2.5 text-xs">⚠ ${a}</div>`).join("");
     }
@@ -2200,7 +2360,7 @@
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
       const targetUnit = isAllUnits ? "Botafogo" : activeUnitFilter;
-      const weekDays = getWeekDaysList(week.startStr);
+      const weekDays = getWeekDaysList(week.startStr, week.isCustomPeriod ? week.endStr : null);
       const scopedWeekSessions = weekSessions;
       const visibleSessions = isAdmin ? scopedWeekSessions : scopedWeekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
       const kpiContainer = document.getElementById("kpi-container");
@@ -2217,7 +2377,7 @@
         kpiContainer.innerHTML = `
           <div class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Semana</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(scopedWeekSessions, weekExpenses))}</p></div>
+              <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total Período</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p><p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro líq.: ${formatBRL(getCashNetAmount(scopedWeekSessions, weekExpenses))}</p></div>
               <div class="hero-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Total para a Clínica</p><p class="text-lg font-bold mt-0.5 text-white">${formatBRL(totalForClinic)}</p></div>
               <div class="glass-card rounded-xl p-3.5"><p class="text-[10px] uppercase text-neutral-400">Atendimentos</p><p class="text-lg font-bold mt-0.5 text-white">${scopedWeekSessions.length}</p></div>
             </div>
@@ -2237,7 +2397,7 @@
         const myDeductions = myExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
         const isExempt = isStaffExemptForWeek(staffList.find(m => m.name === currentUser.name), week.startStr);
-        const penalty = (!isExempt && myCount > 0 && myCount < rules.goalClients) ? rules.penalty : 0;
+        const penalty = (!week.isCustomPeriod && !isExempt && myCount > 0 && myCount < rules.goalClients) ? rules.penalty : 0;
         const valorLiquidoSemana = getValorLiquidoSemana(grossComm, myDeductions);
         const netToReceive = Math.max(0, valorLiquidoSemana + myReembolsos - penalty - myVales);
         const goalTarget = getPersonalGoalTarget(currentUser.unit || "Botafogo", week.startStr, currentUser.name);
@@ -2307,7 +2467,7 @@
             <div class="flex items-center justify-between gap-2 flex-wrap border-b border-neutral-800 pb-2">
               <div class="flex items-center gap-2"><span class="text-xs font-bold uppercase tracking-wider text-white">${formatFullDayCardTitle(dayStr)}</span><span class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">${daySessions.length}</span></div>
               <div class="flex items-center gap-2.5">
-                ${isAdmin ? `<div class="text-right"><span class="text-xs font-bold text-white">Semana Dia: ${formatBRL(dayMassageSum)}</span><span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din ${formatBRL(dayCash)}</span></div>` : ""}
+                ${isAdmin ? `<div class="text-right"><span class="text-xs font-bold text-white">Dia: ${formatBRL(dayMassageSum)}</span><span class="block text-[10px] text-neutral-300">Pix ${formatBRL(dayPix)} • Déb ${formatBRL(dayDebit)} • Créd ${formatBRL(dayCredit)} • Din ${formatBRL(dayCash)}</span></div>` : ""}
                 ${canAddOnDay ? `<button onclick="openSessionModal({ date: '${dayStr}' })" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] uppercase">+ Atendimento</button>` : ""}
               </div>
             </div>
@@ -2320,12 +2480,13 @@
     function renderFinance() {
       if (!currentUser || !isAdminRole(currentUser.role)) return;
       const week = getSelectedWeekBounds();
-      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
+      const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date)));
+      const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet)));
       const weekExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
       const weekDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
 
+      renderManagementComparison("manager-period-comparison-box", week, weekSessions);
       document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, { expandableMethods: true, activeExpandedCode: expandedFinanceMethodCode, toggleFnName: "toggleFinanceMethodDrawer", weekExpenses });
       const finDrawer = document.getElementById("finance-method-inline-drawer");
       if (expandedFinanceMethodCode) {
@@ -2344,7 +2505,7 @@
 
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
-          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL SEMANA</span><strong class="text-base text-white">${formatBRL(weekBruto)}</strong></div>
+          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL PERÍODO</span><strong class="text-base text-white">${formatBRL(weekBruto)}</strong></div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL PARA A CLÍNICA</span><strong class="text-base text-white">${formatBRL(finalHouseBalance)}</strong></div>
         </div>
       `;
@@ -2363,16 +2524,16 @@
             </div>
           </div>
         `).join("")
-        : `<p class="text-xs text-neutral-500">Nenhuma despesa neste ciclo.</p>`;
+        : `<p class="text-xs text-neutral-500">Nenhuma despesa neste período.</p>`;
     }
 
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
-      const weekDaysSet = new Set(getWeekDaysList(week.startStr));
+      const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Periodo (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
       const rows = [headers.map(escapeCsvCell).join(";")];
-      sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && weekDaysSet.has(s.date))).forEach(s => {
+      sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet))).forEach(s => {
         const massageVal = getSessionMassageValue(s);
         const tipVal = getSessionTipValue(s);
         const fee = getSessionCardFee(s);
@@ -2387,7 +2548,7 @@
       const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = `Life_Fechamento_${activeUnitFilter}_${week.startStr}.csv`;
+      a.href = url; a.download = `Life_Fechamento_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
