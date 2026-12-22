@@ -305,7 +305,7 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
+      <div class="space-y-3" id="finance-summary-card"></div>
       <div id="manager-period-comparison-box" class="hidden glass-card rounded-2xl p-4 space-y-3"></div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
@@ -1939,6 +1939,26 @@
       alert("Metas do ciclo salvas.");
     };
 
+    window.adjustWeeklyPrize = async (unitName, weekStartStr, currentPrize) => {
+      if (!isAdminRole(currentUser?.role)) return;
+      const targetUnit = unitName || (activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter);
+      const raw = prompt(`Ajustar Prêmio da semana para ${targetUnit} (deixe vazio para voltar ao automático):`, String(currentPrize ?? ""));
+      if (raw === null) return;
+      const docId = `${targetUnit}_${weekStartStr}`;
+      if (raw.trim() === "") {
+        await deleteDoc(doc(db, "premios_semana", docId)).catch(() => {});
+        return;
+      }
+      const parsed = Number(raw.replace(",", "."));
+      if (Number.isNaN(parsed) || parsed < 0) return alert("Valor inválido.");
+      await setDoc(doc(db, "premios_semana", docId), {
+        unit: targetUnit,
+        weekStart: weekStartStr,
+        customPrize: parsed,
+        updatedAt: Date.now()
+      }, { merge: true });
+    };
+
     window.toggleSplitPaymentBox = () => {
       const enabled = document.getElementById("sess-split-enabled").checked;
       document.getElementById("single-payment-box").classList.toggle("hidden", enabled);
@@ -2781,6 +2801,9 @@
       const week = getSelectedWeekBounds();
       const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
+      const targetUnit = isAllUnits ? "Botafogo" : activeUnitFilter;
+      const rules = getWeekRules(targetUnit, week.startStr);
+
       const weekSessions = sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet)));
       const weekExpenses = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
       const weekDeposits = depositsList.filter(d => (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr);
@@ -2798,14 +2821,163 @@
       document.getElementById("team-payroll-list").innerHTML = buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits);
 
       const weekBruto = sumSessionsWithoutFee(weekSessions);
+      const cashGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
+      const cashOutflows = getWeekCashOutflows(weekExpenses);
+      const cashNet = Math.max(0, cashGross - cashOutflows);
+
+      const cardGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
+      const debitGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
+      const pixGross = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
+      const cardPixWithTips = cardGross + debitGross + pixGross;
+
+      const totalTips = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
+      const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
+      const valesTotal = weekExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const manualDeductionsTotal = weekExpenses.filter(e => e.type === "desconto_clinica").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const expensesAndValesTotal = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      let totalGrossCommissions = 0;
+      let totalPenalties = 0;
+      let totalTeamNetPayroll = 0;
+      const unitsForCalc = isAllUnits ? ALL_UNITS : [activeUnitFilter];
+
+      let managerBaseTotal = 0;
+      let managerPrizeTotal = 0;
+      let managerCombinedTotal = 0;
+
+      unitsForCalc.forEach(uName => {
+        const uSess = weekSessions.filter(s => s.unit === uName);
+        const uExp = weekExpenses.filter(e => e.unit === uName);
+        const uRules = getWeekRules(uName, week.startStr);
+        const uStaff = staffList.filter(m => !m.unit || m.unit === uName);
+
+        uStaff.forEach(member => {
+          const mySess = uSess.filter(s => s.therapist === member.name || s.partner === member.name);
+          const count = mySess.length;
+          const grossComm = mySess.reduce((acc, s) => {
+            const comms = getSessionCommissions(s);
+            return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
+          }, 0);
+          const mVales = uExp.filter(e => e.type === "vale" && e.therapist === member.name).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+          const mDesc = uExp.filter(e => e.type === "desconto_clinica" && e.therapist === member.name).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+          const mReemb = uExp.filter(e => e.type === "reembolso" && e.therapist === member.name).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+          const pen = (!week.isCustomPeriod && !isStaffExemptForWeek(member, week.startStr) && count > 0 && count < uRules.goalClients) ? uRules.penalty : 0;
+
+          totalGrossCommissions += grossComm;
+          totalPenalties += pen;
+          totalTeamNetPayroll += Math.max(0, grossComm + mReemb - pen - mVales - mDesc);
+        });
+
+        const mgrBonus = getManagerBonusAndPrize(uName, week.startStr, uSess);
+        if (uStaff.some(m => m.type === "gerente_isenta")) {
+          managerBaseTotal += mgrBonus.baseFee;
+          managerPrizeTotal += mgrBonus.prize;
+          managerCombinedTotal += mgrBonus.total;
+        }
+      });
+
+      const subTotal = weekBruto - totalGrossCommissions;
       const finalHouseBalance = isAllUnits
         ? ALL_UNITS.reduce((sum, uName) => sum + computeUnitCycleNetBalance(uName, week.startStr, weekSessions.filter(s => s.unit === uName), weekExpenses.filter(e => e.unit === uName)), 0)
         : computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
 
+      const depositsTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const totalEntradas = depositsTotal + cardPixWithTips;
+
       document.getElementById("finance-summary-card").innerHTML = `
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL PERÍODO</span><strong class="text-base text-white">${formatBRL(weekBruto)}</strong></div>
-          <div class="bg-black p-3 rounded-xl border border-neutral-800"><span class="text-neutral-400 block">TOTAL PARA A CLÍNICA</span><strong class="text-base text-white">${formatBRL(finalHouseBalance)}</strong></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="glass-card rounded-2xl p-4 space-y-1">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">TOTAL SEMANA</p>
+            <p class="text-xl font-bold text-white">${formatBRL(weekBruto)}</p>
+            <p class="text-[11px] text-neutral-300">Dinheiro líq. (A): ${formatBRL(cashNet)} • ${weekSessions.length} atendimentos</p>
+            <p class="text-[10px] text-neutral-400">Bruto A: ${formatBRL(cashGross)} • Desc. vales/desp.: -${formatBRL(cashOutflows)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">TOTAL PARA A CLÍNICA</p>
+            <p class="text-xl font-bold text-white">${formatBRL(finalHouseBalance)}</p>
+            <p class="text-[11px] text-emerald-300">Desc. p/ clínica: +${formatBRL(manualDeductionsTotal)} • Caixinhas: ${formatBRL(totalTips)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Cartão & Pix (c/ Caixinha)</p>
+            <p class="text-xl font-bold text-white">${formatBRL(cardPixWithTips)}</p>
+            <p class="text-[10px] text-neutral-400">Cartão: ${formatBRL(cardGross + debitGross)} • Pix: ${formatBRL(pixGross)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Despesas da Clínica</p>
+            <p class="text-xl font-bold text-white">-${formatBRL(clinicExpensesTotal)}</p>
+            <p class="text-[10px] text-neutral-400">Total lançamentos: ${formatBRL(expensesAndValesTotal)} • Vales: ${formatBRL(valesTotal)}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="glass-card rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex justify-between border-b border-neutral-800 pb-1.5">
+              <span class="uppercase tracking-wider text-neutral-300 font-semibold">SEMANA</span>
+              <strong class="text-white">${formatBRL(weekBruto)}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(-) Pagamento Bruto (massagens)</span>
+              <span class="text-neutral-200">-${formatBRL(totalGrossCommissions)}</span>
+            </div>
+            <div class="flex justify-between border-t border-neutral-800/80 pt-1.5 font-semibold">
+              <span class="text-neutral-200">SUB TOTAL</span>
+              <span class="text-white">${formatBRL(subTotal)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(+) CASA (multas meta)</span>
+              <span class="text-emerald-300">+${formatBRL(totalPenalties)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(+) DESC. TERAPEUTA (fica p/ clínica)</span>
+              <span class="text-emerald-300">+${formatBRL(manualDeductionsTotal)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(-) GERÊNCIA (fixo)</span>
+              <span class="text-neutral-200">-${formatBRL(managerBaseTotal)}</span>
+            </div>
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-neutral-400">(-) PRÊMIO <span class="text-[10px] text-neutral-500">(R$7k=R$100)</span></span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span class="text-neutral-200">-${formatBRL(managerPrizeTotal)}</span>
+                ${!isAllUnits && !week.isCustomPeriod ? `<button onclick="adjustWeeklyPrize('${escapeHtml(targetUnit)}', '${week.startStr}', ${managerPrizeTotal})" class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-200 hover:border-white">Ajustar</button>` : ""}
+              </span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(-) DESPESAS (clínica + bolso)</span>
+              <span class="text-neutral-200">-${formatBRL(clinicExpensesTotal)}</span>
+            </div>
+            <div class="flex justify-between border-t border-neutral-700 pt-2 font-bold text-sm">
+              <span class="text-white">TOTAL PARA A CLÍNICA</span>
+              <span class="text-white">${formatBRL(finalHouseBalance)}</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex justify-between border-b border-neutral-800 pb-1.5">
+              <span class="uppercase tracking-wider text-neutral-300 font-semibold">CONFERÊNCIA CAIXA</span>
+              <span class="text-[10px] text-neutral-400">Depósitos + Cartão/Pix</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">TOTAL DEPÓSITOS (A)</span>
+              <span class="text-white">${formatBRL(depositsTotal)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">TOTAL CARTÃO / PIX</span>
+              <span class="text-white">${formatBRL(cardPixWithTips)}</span>
+            </div>
+            <div class="flex justify-between border-t border-neutral-800/80 pt-1.5 font-semibold">
+              <span class="text-neutral-200">TOTAL ENTRADAS</span>
+              <span class="text-white">${formatBRL(totalEntradas)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-400">(-) PGTO. LÍQUIDO (repasses equipe)</span>
+              <span class="text-neutral-200">-${formatBRL(totalTeamNetPayroll)}</span>
+            </div>
+            <div class="flex justify-between border-t border-neutral-700 pt-2 font-bold">
+              <span class="text-neutral-200">Gerência + Prêmio (Thaís):</span>
+              <span class="text-white">${formatBRL(managerCombinedTotal)}</span>
+            </div>
+          </div>
         </div>
       `;
 
