@@ -382,6 +382,10 @@
             <label class="block text-neutral-400 mb-1">Meta individual da Gerência / Unidade (R$)</label>
             <input type="number" id="rule-manager-goal" min="0" step="50" placeholder="Ex: 15000" class="w-full rounded-xl px-3 py-2" />
           </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Fixo da Gerência (R$)</label>
+            <input type="number" id="rule-manager-base" min="0" step="10" value="200" class="w-full rounded-xl px-3 py-2" />
+          </div>
         </div>
         <div class="flex justify-end">
           <button onclick="saveWeekRules()" class="btn-primary px-4 py-2 rounded-xl text-xs">Salvar Metas do Ciclo</button>
@@ -573,10 +577,13 @@
         </div>
 
         <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2">
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="sess-fee-charged" onchange="updateSessionPreview()" />
-            <span class="text-neutral-200 font-medium">Taxa de R$ 30 cobrada no Cartão / Pix</span>
-          </label>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="sess-fee-charged" onchange="updateSessionPreview()" />
+              <span class="text-neutral-200 font-medium">Taxa de R$ 30 cobrada no Cartão / Pix</span>
+            </label>
+            <button type="button" onclick="applyForgotFee()" class="text-[10px] px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold hover:bg-amber-500/30">Esqueceu a taxa (-R$ 30)</button>
+          </div>
           <div>
             <label class="block text-neutral-400 mb-1">Ajuste na contagem Cartão/Pix (R$ — ex: -30 para anotar 190)</label>
             <input type="number" id="sess-card-adjustment" step="0.01" placeholder="0 (opcional)" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2" />
@@ -930,7 +937,8 @@
         goalClients: Number(r.goalClients ?? 8),
         fireworksGoal: Number(r.fireworksGoal ?? 8),
         penalty: Number(r.penalty ?? 110),
-        managerGoal: Number(r.managerGoal ?? 0)
+        managerGoal: Number(r.managerGoal ?? 0),
+        managerBaseFee: Number(r.managerBaseFee ?? 200)
       };
     }
 
@@ -1150,12 +1158,11 @@
       const totalTip = getSessionTipValue(s);
       if (totalTip <= 0) return 0;
       if (s.partner) {
-        const t1 = Number(s.tip1);
-        const t2 = Number(s.tip2);
-        const hasSplitExplicit = (!Number.isNaN(t1) && t1 > 0) || (!Number.isNaN(t2) && t2 > 0);
-        if (hasSplitExplicit) {
-          if (s.therapist === therapistName) return Math.max(0, t1 || 0);
-          if (s.partner === therapistName) return Math.max(0, t2 || 0);
+        const hasT1 = s.tip1 !== undefined && s.tip1 !== null && s.tip1 !== "";
+        const hasT2 = s.tip2 !== undefined && s.tip2 !== null && s.tip2 !== "";
+        if (hasT1 || hasT2) {
+          if (s.therapist === therapistName) return Math.max(0, Number(s.tip1 || 0));
+          if (s.partner === therapistName) return Math.max(0, Number(s.tip2 || 0));
         }
         return totalTip / 2;
       }
@@ -1243,11 +1250,14 @@
       const totalTip = getSessionTipValue(s);
       if (s.partner) {
         const share = massageVal / 3;
-        const t1 = (s.tip1 !== undefined && s.tip1 !== null && Number(s.tip1) > 0) ? Number(s.tip1) : (totalTip / 2);
-        const t2 = (s.tip2 !== undefined && s.tip2 !== null && Number(s.tip2) > 0) ? Number(s.tip2) : (totalTip / 2);
-        return { comm1: share + t1, comm2: share + t2 };
+        const hasT1 = s.tip1 !== undefined && s.tip1 !== null && s.tip1 !== "";
+        const hasT2 = s.tip2 !== undefined && s.tip2 !== null && s.tip2 !== "";
+        const t1 = (hasT1 || hasT2) ? Math.max(0, Number(s.tip1 || 0)) : (totalTip / 2);
+        const t2 = (hasT1 || hasT2) ? Math.max(0, Number(s.tip2 || 0)) : (totalTip / 2);
+        return { comm1: share + t1, comm2: share + t2, base1: share, base2: share };
       }
-      return { comm1: (massageVal * 0.5) + totalTip, comm2: 0 };
+      const baseShare = massageVal * 0.5;
+      return { comm1: baseShare + totalTip, comm2: 0, base1: baseShare, base2: 0 };
     }
 
     function getSessionHouseShare(s) {
@@ -1260,7 +1270,8 @@
       const autoPrize = calculateWeeklyPrize(uBruto);
       const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
-      const baseFee = 200;
+      const rules = getWeekRules(unitName, weekStartStr);
+      const baseFee = Number(rules.managerBaseFee ?? 200);
       return { baseFee, prize, total: baseFee + prize };
     }
 
@@ -1479,6 +1490,7 @@
       const cashOutflowsTotal = getWeekCashOutflows(weekExpenses);
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
       const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const depositDiff = depositedTotal - cashAfterOutflows;
       const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
       const weekDays = getWeekDaysList(week.startStr, week.isCustomPeriod ? week.endStr : null);
 
@@ -1516,7 +1528,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro no Período</span><strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong><span class="text-[10px] text-neutral-400">Após saídas/vales: ${formatBRL(cashAfterOutflows)}</span></div>
           <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span><strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong><span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registado" : "depósitos registados"}</span></div>
-          <div class="bg-black border border-neutral-800 rounded-xl p-3"><span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span><strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong><span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span></div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-neutral-400 block">${depositDiff > 0.01 ? "Depósito a Mais" : "Falta Depositar"}</span>
+            <strong class="text-base ${depositDiff > 0.01 ? 'text-amber-300' : (remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400')} mt-0.5 block">${depositDiff > 0.01 ? `+${formatBRL(depositDiff)}` : (remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓")}</strong>
+            <span class="text-[10px] text-neutral-400">${depositDiff > 0.01 ? "Maior que o dinheiro do caixa" : (remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado")}</span>
+          </div>
         </div>
         <div class="space-y-2 pt-1">${daysRowsHtml}</div>
       `;
@@ -1938,6 +1954,7 @@
         fireworksGoal: Math.max(1, Number(document.getElementById("rule-fireworks-goal").value || 8)),
         penalty: Math.max(0, Number(document.getElementById("rule-penalty").value || 110)),
         managerGoal: Math.max(0, Number(document.getElementById("rule-manager-goal").value || 0)),
+        managerBaseFee: Math.max(0, Number(document.getElementById("rule-manager-base").value ?? 200)),
         updatedAt: Date.now()
       }, { merge: true });
       alert("Metas do ciclo salvas.");
@@ -1961,6 +1978,12 @@
         customPrize: parsed,
         updatedAt: Date.now()
       }, { merge: true });
+    };
+
+    window.applyForgotFee = () => {
+      document.getElementById("sess-fee-charged").checked = false;
+      document.getElementById("sess-card-adjustment").value = "-30";
+      updateSessionPreview();
     };
 
     window.toggleSplitPaymentBox = () => {
@@ -2523,6 +2546,7 @@
       setInputIfNotFocused("rule-fireworks-goal", rules.fireworksGoal);
       setInputIfNotFocused("rule-penalty", rules.penalty);
       setInputIfNotFocused("rule-manager-goal", rules.managerGoal || "");
+      setInputIfNotFocused("rule-manager-base", rules.managerBaseFee);
 
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
@@ -2858,7 +2882,11 @@
         uStaff.forEach(member => {
           const mySess = uSess.filter(s => s.therapist === member.name || s.partner === member.name);
           const count = mySess.length;
-          const grossComm = mySess.reduce((acc, s) => {
+          const grossCommBaseOnly = mySess.reduce((acc, s) => {
+            const comms = getSessionCommissions(s);
+            return acc + (s.therapist === member.name ? comms.base1 : s.partner === member.name ? comms.base2 : 0);
+          }, 0);
+          const grossCommFull = mySess.reduce((acc, s) => {
             const comms = getSessionCommissions(s);
             return acc + (s.therapist === member.name ? comms.comm1 : s.partner === member.name ? comms.comm2 : 0);
           }, 0);
@@ -2867,9 +2895,9 @@
           const mReemb = uExp.filter(e => e.type === "reembolso" && e.therapist === member.name).reduce((acc, e) => acc + Number(e.amount || 0), 0);
           const pen = (!week.isCustomPeriod && !isStaffExemptForWeek(member, week.startStr) && count > 0 && count < uRules.goalClients) ? uRules.penalty : 0;
 
-          totalGrossCommissions += grossComm;
+          totalGrossCommissions += grossCommBaseOnly;
           totalPenalties += pen;
-          totalTeamNetPayroll += Math.max(0, grossComm + mReemb - pen - mVales - mDesc);
+          totalTeamNetPayroll += Math.max(0, grossCommFull + mReemb - pen - mVales - mDesc);
         });
 
         const mgrBonus = getManagerBonusAndPrize(uName, week.startStr, uSess);
@@ -2877,6 +2905,7 @@
           managerBaseTotal += mgrBonus.baseFee;
           managerPrizeTotal += mgrBonus.prize;
           managerCombinedTotal += mgrBonus.total;
+          totalTeamNetPayroll += mgrBonus.total;
         }
       });
 
@@ -2887,6 +2916,8 @@
 
       const depositsTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
       const totalEntradas = depositsTotal + cardPixWithTips;
+      const cashCheckTotal = totalEntradas - totalTeamNetPayroll;
+      const proofDiff = Math.round((cashCheckTotal - finalHouseBalance) * 100) / 100;
 
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2899,7 +2930,7 @@
           <div class="glass-card rounded-2xl p-4 space-y-1">
             <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">TOTAL PARA A CLÍNICA</p>
             <p class="text-xl font-bold text-white">${formatBRL(finalHouseBalance)}</p>
-            <p class="text-[11px] text-emerald-300">Desc. p/ clínica: +${formatBRL(manualDeductionsTotal)} • Caixinhas: ${formatBRL(totalTips)}</p>
+            <p class="text-[11px] text-emerald-300">${manualDeductionsTotal > 0 ? `Desc. p/ clínica: +${formatBRL(manualDeductionsTotal)} • ` : ""}Caixinhas: ${formatBRL(totalTips)}</p>
           </div>
           <div class="glass-card rounded-2xl p-4 space-y-1">
             <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Cartão & Pix (c/ Caixinha)</p>
@@ -2931,10 +2962,11 @@
               <span class="text-neutral-400">(+) CASA (multas meta)</span>
               <span class="text-emerald-300">+${formatBRL(totalPenalties)}</span>
             </div>
+            ${manualDeductionsTotal > 0 ? `
             <div class="flex justify-between">
               <span class="text-neutral-400">(+) DESC. TERAPEUTA (fica p/ clínica)</span>
               <span class="text-emerald-300">+${formatBRL(manualDeductionsTotal)}</span>
-            </div>
+            </div>` : ""}
             <div class="flex justify-between">
               <span class="text-neutral-400">(-) GERÊNCIA (fixo)</span>
               <span class="text-neutral-200">-${formatBRL(managerBaseTotal)}</span>
@@ -2976,6 +3008,10 @@
             <div class="flex justify-between">
               <span class="text-neutral-400">(-) PGTO. LÍQUIDO (repasses equipe)</span>
               <span class="text-neutral-200">-${formatBRL(totalTeamNetPayroll)}</span>
+            </div>
+            <div class="flex justify-between border-t border-neutral-800/80 pt-1.5 font-semibold">
+              <span class="text-neutral-200">PROVA REAL</span>
+              <span class="${Math.abs(proofDiff) < 0.01 ? 'text-emerald-400' : 'text-amber-300'}">${Math.abs(proofDiff) < 0.01 ? `✓ confere (${formatBRL(cashCheckTotal)})` : `${formatBRL(cashCheckTotal)} vs ${formatBRL(finalHouseBalance)} (dif. ${formatBRL(proofDiff)})`}</span>
             </div>
             <div class="flex justify-between border-t border-neutral-700 pt-2 font-bold">
               <span class="text-neutral-200">Gerência + Prêmio (Thaís):</span>
