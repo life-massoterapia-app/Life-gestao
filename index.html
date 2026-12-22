@@ -197,7 +197,7 @@
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Dinheiro (Espécie) — Total, Por Dia e Depósitos</h3>
             <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro no período, dia a dia e foto do comprovante</p>
           </div>
-          <button onclick="openPhotoGallery('deposits')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Conferir Fotos Depósitos</button>
+          <button onclick="openPhotoGallery('sessions')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Conferir Fotos Massagens</button>
         </div>
         <div id="exec-cash-deposits-box" class="space-y-2.5"></div>
       </div>
@@ -320,7 +320,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
           <div>
-            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Depósitos em Dinheiro (A) por Dia — Sem Papel</h3>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Depósitos em Dinheiro (A) por Dia</h3>
             <p class="text-[10px] text-neutral-400 mt-0.5">Registe o depósito de cada dia com a foto do comprovante</p>
           </div>
           <button onclick="openDepositModal()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Registar Depósito</button>
@@ -1474,7 +1474,7 @@
       `;
     }
 
-    function buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits) {
+    function buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits, showDayDepositAction = false) {
       const cashGrossTotal = weekSessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "A"), 0);
       const cashOutflowsTotal = getWeekCashOutflows(weekExpenses);
       const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
@@ -1488,6 +1488,7 @@
         const dayNetCash = Math.max(0, dayCashIn - dayOut);
         const dayDeps = weekDeposits.filter(d => d.date === dayStr);
         const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+        const dayRemaining = Math.max(0, dayNetCash - dayDepSum);
 
         const photosButtonsHtml = dayDeps.map(d => d.receiptUrl
           ? `<button onclick="openDepositReceiptViewer('${d.id}')" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-emerald-500/40 text-emerald-200 px-2.5 py-1 rounded-lg text-[11px] font-medium"><img src="${d.receiptUrl}" alt="Depósito" class="w-5 h-5 rounded object-cover border border-neutral-700" /><span>Ver foto (${formatBRL(d.amount)})${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""}</span></button>`
@@ -1501,7 +1502,10 @@
                 <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
                 <span class="block text-[10px] text-neutral-400">Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas/Vales: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong></span>
               </div>
-              <div class="text-right"><span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span><strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong></div>
+              <div class="flex items-center gap-2.5">
+                <div class="text-right"><span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span><strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong></div>
+                ${showDayDepositAction ? `<button onclick="openDepositModal('${dayStr}', ${dayRemaining})" class="btn-secondary px-2.5 py-1 rounded-lg text-[10px] shrink-0">+ Foto / Depósito</button>` : ""}
+              </div>
             </div>
             ${photosButtonsHtml ? `<div class="flex items-center gap-2 flex-wrap pt-1 border-t border-neutral-900">${photosButtonsHtml}</div>` : ""}
           </div>
@@ -2568,7 +2572,7 @@
       `;
 
       renderManagementComparison("owner-period-comparison-box", week, weekSessions);
-      document.getElementById("exec-cash-deposits-box").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits);
+      document.getElementById("exec-cash-deposits-box").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits, false);
       document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, { expandableMethods: true, activeExpandedCode: expandedMethodCode, toggleFnName: "toggleMethodInlineDrawer", weekExpenses });
 
       const inlineDrawer = document.getElementById("exec-method-inline-drawer");
@@ -2816,7 +2820,7 @@
         finDrawer.innerHTML = `<div class="flex items-center justify-between border-b border-neutral-800 pb-2"><h4 class="text-xs uppercase tracking-wider text-white font-semibold">Lista — ${getMethodTitle(expandedFinanceMethodCode)}</h4><button onclick="toggleFinanceMethodDrawer('${expandedFinanceMethodCode}')" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button></div>${buildMethodListHTML(weekSessions.filter(s => sessionTouchesMethod(s, expandedFinanceMethodCode)), expandedFinanceMethodCode, isAllUnits)}`;
       } else { finDrawer.classList.add("hidden"); finDrawer.innerHTML = ""; }
 
-      document.getElementById("cash-deposits-daily-list").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits);
+      document.getElementById("cash-deposits-daily-list").innerHTML = buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits, true);
       document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
       document.getElementById("team-payroll-list").innerHTML = buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits);
 
