@@ -1248,16 +1248,17 @@
     function getSessionCommissions(s) {
       const massageVal = getSessionMassageValue(s);
       const totalTip = getSessionTipValue(s);
+      const forgot = s.feeForgotten ? (s.partner ? 15 : 30) : 0;
       if (s.partner) {
         const share = massageVal / 3;
         const hasT1 = s.tip1 !== undefined && s.tip1 !== null && s.tip1 !== "";
         const hasT2 = s.tip2 !== undefined && s.tip2 !== null && s.tip2 !== "";
         const t1 = (hasT1 || hasT2) ? Math.max(0, Number(s.tip1 || 0)) : (totalTip / 2);
         const t2 = (hasT1 || hasT2) ? Math.max(0, Number(s.tip2 || 0)) : (totalTip / 2);
-        return { comm1: share + t1, comm2: share + t2, base1: share, base2: share };
+        return { comm1: share + t1 - forgot, comm2: share + t2 - forgot, base1: share, base2: share };
       }
       const baseShare = massageVal * 0.5;
-      return { comm1: baseShare + totalTip, comm2: 0, base1: baseShare, base2: 0 };
+      return { comm1: baseShare + totalTip - forgot, comm2: 0, base1: baseShare, base2: 0 };
     }
 
     function getSessionHouseShare(s) {
@@ -2424,6 +2425,13 @@
       }
 
       const calc = computeSessionAmounts(base, payCfg, mode, partner, tip1, tip1, tip2, cardAdj);
+      const temCartao = payCfg.splitEnabled
+        ? payCfg.parts.some(p => p.method !== "A")
+        : payCfg.payment && payCfg.payment !== "A";
+      if (cardAdj === -30 && calc.cardFee === 0 && temCartao) {
+        calc.comm1 -= isDual4Hands ? 15 : 30;
+        if (isDual4Hands) calc.comm2 -= 15;
+      }
       document.getElementById("preview-base").innerText = formatBRL(calc.basePrice);
       const feeNote = calc.cardFee > 0 ? ` +R$ ${calc.cardFee}` : "";
       const adjNote = calc.cardAdjustment !== 0 ? ` (${calc.cardAdjustment > 0 ? "+" : ""}${formatBRL(calc.cardAdjustment)} ajuste cartão)` : "";
@@ -2490,6 +2498,7 @@
         payment: payCfg.payment,
         paymentParts: payCfg.splitEnabled ? payCfg.parts : null,
         receiptUrl: pendingSessionReceiptBase64 || "",
+        feeForgotten: cardAdjustment === -30 && calc.cardFee === 0 && touchesCardOrPix,
         client
       };
 
