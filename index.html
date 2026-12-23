@@ -2482,7 +2482,7 @@
       const touchesCardOrPix = payCfg.splitEnabled
         ? hasNonCashMassagePart(payCfg.parts, payCfg.payment)
         : !isCashPayment(payCfg.payment);
-      if (touchesCardOrPix && !pendingSessionReceiptBase64) {
+      if (touchesCardOrPix && !pendingSessionReceiptBase64 && date >= "2027-01-01") {
         return alert("Para pagamentos em Cartão ou Pix, anexe a foto do comprovante antes de salvar.");
       }
 
