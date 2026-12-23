@@ -585,7 +585,7 @@
             <button type="button" onclick="applyForgotFee()" class="text-[10px] px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold hover:bg-amber-500/30">Esqueceu a taxa (-R$ 30)</button>
           </div>
           <div>
-            <label class="block text-neutral-400 mb-1">Ajuste na contagem Cartão/Pix (R$ — ex: -30 para anotar 190)</label>
+            <label class="block text-neutral-400 mb-1">Ajuste na contagem Cartão/Pix (R$ — ex: -30 para anotar 170)</label>
             <input type="number" id="sess-card-adjustment" step="0.01" placeholder="0 (opcional)" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2" />
           </div>
         </div>
@@ -1193,16 +1193,16 @@
 
     function getSessionAmountForMethod(s, code) {
       const parts = normalizePaymentParts(s);
-      let total = parts.reduce((acc, p) => {
-        if (p.method !== code) return acc;
-        return acc + Number(p.amount || 0);
-      }, 0);
-
       const adj = getSessionCardAdjustment(s);
-      if (adj !== 0 && code !== "A") {
-        const nonCashPart = parts.find(p => p.method === code);
-        if (nonCashPart) total = Math.max(0, total + adj);
-      }
+      const targetCardPartIdx = adj !== 0 && code !== "A"
+        ? parts.findIndex(p => p.method !== "A" && p.method === code)
+        : -1;
+
+      let total = parts.reduce((acc, p, idx) => {
+        if (p.method !== code) return acc;
+        const partAmt = (idx === targetCardPartIdx) ? Math.max(0, Number(p.amount || 0) + adj) : Number(p.amount || 0);
+        return acc + partAmt;
+      }, 0);
 
       const tipVal = getSessionTipValue(s);
       if (tipVal > 0 && getSessionTipPayment(s) === code) total += tipVal;
@@ -1217,11 +1217,11 @@
     }
 
     function getSessionValueWithoutFee(s) {
-      return Math.max(0, getSessionMassageValue(s) + getSessionTipValue(s) + getSessionCardAdjustment(s));
+      return Math.max(0, getSessionMassageValue(s) + getSessionTipValue(s));
     }
 
     function sumSessionsWithoutFee(list) {
-      return list.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s)), 0);
+      return list.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s)), 0);
     }
 
     function getClinicExpensesTotal(weekExpenses) {
@@ -1465,7 +1465,7 @@
       let totalClients = 0, totalMassagesAmount = 0;
       sessions.forEach(s => {
         const key = s.service || "Outros";
-        const massageVal = Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s));
+        const massageVal = Math.max(0, getSessionMassageValue(s));
         if (!map[key]) map[key] = { count: 0, sum: 0 };
         map[key].count += 1; map[key].sum += massageVal;
         totalClients += 1; totalMassagesAmount += massageVal;
@@ -2410,21 +2410,23 @@
 
       if (payCfg.splitEnabled) {
         const statusEl = document.getElementById("split-payment-status");
+        const cardPart = payCfg.parts.find(p => p.method !== "A");
+        const adjNote = (cardAdj !== 0 && cardPart) ? ` • Cartão ajustado: ${formatBRL(Math.max(0, cardPart.amount + cardAdj))}` : "";
         if (payCfg.isValid) {
           statusEl.className = "text-[10px] text-emerald-400";
-          statusEl.innerText = `Soma conferida (${formatBRL(payCfg.partsSum)}) • Base comissão: ${formatBRL(base)}${payCfg.cardFee > 0 ? " • +R$ 30 cartão/Pix" : ""}`;
+          statusEl.innerText = `Soma conferida (${formatBRL(payCfg.partsSum)}) • Base comissão: ${formatBRL(base)}${payCfg.cardFee > 0 ? " • +R$ 30 cartão/Pix" : ""}${adjNote}`;
         } else {
           statusEl.className = "text-[10px] text-amber-300";
           statusEl.innerText = payCfg.cardFee > 0
-            ? `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)} ou ${formatBRL(base + payCfg.cardFee)})`
-            : `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)})`;
+            ? `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)} ou ${formatBRL(base + payCfg.cardFee)})${adjNote}`
+            : `Soma atual: ${formatBRL(payCfg.partsSum)} (informe ${formatBRL(base)})${adjNote}`;
         }
       }
 
       const calc = computeSessionAmounts(base, payCfg, mode, partner, tip1, tip1, tip2, cardAdj);
       document.getElementById("preview-base").innerText = formatBRL(calc.basePrice);
       const feeNote = calc.cardFee > 0 ? ` +R$ ${calc.cardFee}` : "";
-      const adjNote = calc.cardAdjustment !== 0 ? ` (${calc.cardAdjustment > 0 ? "+" : ""}${formatBRL(calc.cardAdjustment)} ajuste)` : "";
+      const adjNote = calc.cardAdjustment !== 0 ? ` (${calc.cardAdjustment > 0 ? "+" : ""}${formatBRL(calc.cardAdjustment)} ajuste cartão)` : "";
       document.getElementById("preview-total-charged").innerText = `${formatBRL(calc.totalCharged)}${feeNote}${adjNote}`;
 
       document.getElementById("preview-commission").innerText = isDual4Hands
@@ -2781,7 +2783,7 @@
 
       document.getElementById("sessions-list").innerHTML = weekDays.map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
-        const dayMassageSum = daySessions.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s) + getSessionCardAdjustment(s)), 0);
+        const dayMassageSum = daySessions.reduce((acc, s) => acc + Math.max(0, getSessionMassageValue(s)), 0);
         const dayPix = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "P"), 0);
         const dayDebit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "D"), 0);
         const dayCredit = daySessions.reduce((acc, s) => acc + getSessionAmountForMethod(s, "C"), 0);
