@@ -3071,6 +3071,14 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function despesasCsv(week, isAllUnits) {
+      const nomes = { casa: "Despesa da clinica", reembolso: "Reembolso", vale: "Vale", desconto_clinica: "Desconto manual" };
+      const list = expensesList.filter(e => (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr);
+      return ["", ["DESPESAS E VALES"], ["Data", "Unidade", "Tipo", "Terapeuta", "Descricao", "Valor"],
+        ...list.map(e => [e.date, e.unit, nomes[e.type] || e.type, e.therapist || "", e.desc || "", Number(e.amount || 0).toFixed(2).replace(".", ",")])
+      ].map(r => r ? r.map(escapeCsvCell).join(";") : "");
+    }
+
     window.exportOwnerSummaryCSV = () => {
       const week = getSelectedWeekBounds();
       const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
@@ -3099,10 +3107,11 @@
         ["DEPOSITOS", "Data", "Unidade", "Valor", "Tem Foto", "Observacao"].map(escapeCsvCell).join(";"),
         ...weekDeposits.map(d => ["DEPOSITO", d.date, d.unit || activeUnitFilter, Number(d.amount || 0).toFixed(2).replace(".", ","), d.receiptUrl ? "SIM" : "NAO", d.note || ""].map(escapeCsvCell).join(";")),
         "",
-        ["CONFERENCIA 1 A 1", "Data", "Hora", "Unidade", "Terapeuta", "Servico", "Pagamento", "Ajuste Cartao/Pix", "Valor Liquido", "Tem Foto"].map(escapeCsvCell).join(";"),
-        ...weekSessions.map(s => ["ATENDIMENTO", s.date, s.time, s.unit || activeUnitFilter, s.partner ? `${s.therapist} + ${s.partner}` : s.therapist, s.service, getPaymentLabel(s), getSessionCardAdjustment(s).toFixed(2).replace(".", ","), getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), s.receiptUrl ? "SIM" : "NAO"].map(escapeCsvCell).join(";"))
+        ["CONFERENCIA 1 A 1", "Data", "Hora", "Unidade", "Terapeuta", "Servico", "Pagamento", "Ajuste Cartao/Pix", "Valor Liquido", "Tem Foto", "Repasse Terapeuta", "Repasse Parceira"].map(escapeCsvCell).join(";"),
+        ...weekSessions.map(s => ["ATENDIMENTO", s.date, s.time, s.unit || activeUnitFilter, s.partner ? `${s.therapist} + ${s.partner}` : s.therapist, s.service, getPaymentLabel(s), getSessionCardAdjustment(s).toFixed(2).replace(".", ","), getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), s.receiptUrl ? "SIM" : "NAO", getSessionCommissions(s).comm1.toFixed(2).replace(".", ","), s.partner ? getSessionCommissions(s).comm2.toFixed(2).replace(".", ",") : ""].map(escapeCsvCell).join(";"))
       ];
 
+      lines.push(...despesasCsv(week, isAllUnits));
       downloadCsvContent(`Life_Donos_Resumo_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`, lines);
     };
 
@@ -3110,7 +3119,7 @@
       const week = getSelectedWeekBounds();
       const weekDaysSet = week.isCustomPeriod ? null : new Set(getWeekDaysList(week.startStr));
       const isAllUnits = currentUser.role === "owner" && activeUnitFilter === "ALL";
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Base Comissao", "Ajuste Cartao/Pix", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica", "Tem Foto"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Pagamento Caixinha", "Base Comissao", "Ajuste Cartao/Pix", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica", "Tem Foto", "Repasse Terapeuta", "Repasse Parceira"];
       const rows = [headers.map(escapeCsvCell).join(";")];
       sortSessionsChronologically(sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && isDateInRange(s.date, week.startStr, week.endStr, week.isCustomPeriod, weekDaysSet))).forEach(s => {
         const massageVal = getSessionMassageValue(s);
@@ -3123,9 +3132,10 @@
           massageVal.toFixed(2).replace(".", ","), adj.toFixed(2).replace(".", ","), tipVal.toFixed(2).replace(".", ","),
           getSessionValueWithoutFee(s).toFixed(2).replace(".", ","), fee.toFixed(2).replace(".", ","),
           getSessionTotalCharged(s).toFixed(2).replace(".", ","), getSessionHouseShare(s).toFixed(2).replace(".", ","),
-          s.receiptUrl ? "SIM" : "NAO"
+          s.receiptUrl ? "SIM" : "NAO", getSessionCommissions(s).comm1.toFixed(2).replace(".", ","), s.partner ? getSessionCommissions(s).comm2.toFixed(2).replace(".", ",") : ""
         ].map(escapeCsvCell).join(";"));
       });
+      rows.push(...despesasCsv(week, isAllUnits));
       downloadCsvContent(`Life_Fechamento_${activeUnitFilter}_${week.startStr}_${week.endStr}.csv`, rows);
     };
 
