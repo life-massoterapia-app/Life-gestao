@@ -1502,10 +1502,16 @@
         const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
         const dayRemaining = Math.max(0, dayNetCash - dayDepSum);
 
-        const photosButtonsHtml = dayDeps.map(d => d.receiptUrl
-          ? `<button onclick="openDepositReceiptViewer('${d.id}')" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-emerald-500/40 text-emerald-200 px-2.5 py-1 rounded-lg text-[11px] font-medium"><img src="${d.receiptUrl}" alt="Depósito" class="w-5 h-5 rounded object-cover border border-neutral-700" /><span>Ver foto (${formatBRL(d.amount)})${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""}</span></button>`
-          : `<span class="inline-flex items-center bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-1 rounded-lg text-[10px]">Depósito ${formatBRL(d.amount)}${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""} (sem foto)</span>`
-        ).join("");
+        const photosButtonsHtml = dayDeps.map(d => {
+          const unitTag = isAllUnits ? ` • ${escapeHtml(d.unit)}` : "";
+          const deleteBtn = showDayDepositAction
+            ? `<button type="button" onclick="deleteDeposit('${d.id}')" title="Excluir depósito" class="ml-1 text-neutral-400 hover:text-red-400 font-bold px-1">✕</button>`
+            : "";
+          if (d.receiptUrl) {
+            return `<span class="inline-flex items-center gap-1 bg-neutral-900 border border-emerald-500/40 text-emerald-200 px-2 py-1 rounded-lg text-[11px] font-medium"><button type="button" onclick="openDepositReceiptViewer('${d.id}')" class="inline-flex items-center gap-1.5 hover:underline"><img src="${d.receiptUrl}" alt="Depósito" class="w-5 h-5 rounded object-cover border border-neutral-700" /><span>Ver foto (${formatBRL(d.amount)})${unitTag}</span></button>${deleteBtn}</span>`;
+          }
+          return `<span class="inline-flex items-center gap-1 bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-1 rounded-lg text-[10px]"><span>Depósito ${formatBRL(d.amount)}${unitTag} (sem foto)</span>${deleteBtn}</span>`;
+        }).join("");
 
         return `
           <div class="bg-black border border-neutral-800 rounded-xl p-3 text-xs space-y-1.5">
