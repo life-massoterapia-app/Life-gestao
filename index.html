@@ -576,19 +576,12 @@
           </div>
         </div>
 
-        <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label class="flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="sess-fee-charged" onchange="updateSessionPreview()" />
-              <span class="text-neutral-200 font-medium">Taxa de R$ 30 cobrada no Cartão / Pix</span>
-            </label>
-            <button type="button" onclick="applyForgotFee()" class="text-[10px] px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold hover:bg-amber-500/30">Esqueceu a taxa (-R$ 30)</button>
-          </div>
-          <div>
-            <label class="block text-neutral-400 mb-1">Ajuste na contagem Cartão/Pix (R$ — ex: -30 para anotar 170)</label>
-            <input type="number" id="sess-card-adjustment" step="0.01" placeholder="0 (opcional)" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2" />
-          </div>
-        </div>
+        <label class="flex items-center gap-2 bg-black border border-amber-500/40 rounded-xl px-3 py-3 cursor-pointer select-none">
+          <input type="checkbox" id="sess-forgot" onchange="updateSessionPreview()" />
+          <span class="text-amber-200 font-semibold">Esqueceu a taxa de R$ 30</span>
+        </label>
+        <input type="checkbox" id="sess-fee-charged" class="hidden" />
+        <input type="hidden" id="sess-card-adjustment" />
 
         <label class="flex items-center gap-2 bg-black border border-neutral-800 rounded-xl px-3 py-2 cursor-pointer select-none">
           <input type="checkbox" id="sess-split-enabled" onchange="toggleSplitPaymentBox()" />
@@ -632,7 +625,7 @@
         <div id="single-tip-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$) *</label>
-            <input type="number" id="sess-tip" value="" min="0" step="0.01" placeholder="0 se não houve" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="sess-tip" onfocus="this.select()" value="" min="0" step="0.01" placeholder="0 se não houve" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Pagamento da Caixinha</label>
@@ -650,11 +643,11 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
-              <input type="number" id="sess-tip1" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+              <input type="number" id="sess-tip1" onfocus="this.select()" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
             </div>
             <div>
               <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
-              <input type="number" id="sess-tip2" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+              <input type="number" id="sess-tip2" onfocus="this.select()" value="" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
             </div>
           </div>
           <div>
@@ -2014,6 +2007,15 @@
     function getModalPaymentConfig() {
       const base = Math.max(0, Number(document.getElementById("sess-base-price").value || 0));
       const splitEnabled = document.getElementById("sess-split-enabled").checked;
+      const forgot = document.getElementById("sess-forgot").checked;
+      const val = id => document.getElementById(id).value;
+      const nonCash = splitEnabled
+        ? [1, 2].some(n => val("sess-pay" + n + "-method") !== "A" && Number(val("sess-pay" + n + "-amount")) > 0)
+        : Boolean(val("sess-payment")) && val("sess-payment") !== "A";
+      document.getElementById("sess-fee-charged").checked = nonCash && !forgot;
+      const adj = document.getElementById("sess-card-adjustment");
+      if (forgot && nonCash) adj.value = "-30";
+      else if (adj.value === "-30") adj.value = "";
       const feeCheckbox = document.getElementById("sess-fee-charged").checked;
 
       if (!splitEnabled) {
@@ -2139,8 +2141,8 @@
       document.getElementById("session-modal-title").innerText = "Registar Atendimento";
       document.getElementById("btn-save-session").innerText = "Confirmar Lançamento";
       const therapistSelect = document.getElementById("sess-therapist");
-      document.getElementById("sess-date").value = prefill?.date || "";
-      document.getElementById("sess-time").value = prefill?.time || "";
+      document.getElementById("sess-date").value = prefill?.date || getTodayStr();
+      document.getElementById("sess-time").value = prefill?.time || new Date().toTimeString().slice(0, 5);
       if (currentUser.role === "therapist") { therapistSelect.value = currentUser.name; therapistSelect.disabled = true; }
       else { therapistSelect.disabled = false; therapistSelect.value = prefill?.therapist || ""; }
 
@@ -2151,6 +2153,7 @@
       document.getElementById("sess-payment").value = "";
       document.getElementById("sess-fee-charged").checked = false;
       document.getElementById("sess-card-adjustment").value = "";
+      document.getElementById("sess-forgot").checked = false;
       document.getElementById("sess-split-enabled").checked = false;
       document.getElementById("sess-pay1-method").value = "D";
       document.getElementById("sess-pay2-method").value = "A";
@@ -2160,9 +2163,9 @@
       document.getElementById("split-payment-box").classList.add("hidden");
       document.getElementById("sess-tip-payment").value = "";
       document.getElementById("sess-tip-payment-dual").value = "";
-      document.getElementById("sess-tip").value = "";
-      document.getElementById("sess-tip1").value = "";
-      document.getElementById("sess-tip2").value = "";
+      document.getElementById("sess-tip").value = "0";
+      document.getElementById("sess-tip1").value = "0";
+      document.getElementById("sess-tip2").value = "0";
       document.getElementById("sess-client").value = prefill?.client || "";
       clearSessionReceiptPhoto();
       document.getElementById("four-hands-partner-box").classList.add("hidden");
@@ -2199,6 +2202,7 @@
       document.getElementById("sess-payment").value = s.payment || "A";
       document.getElementById("sess-fee-charged").checked = getSessionCardFee(s) > 0;
       document.getElementById("sess-card-adjustment").value = s.cardAdjustment || "";
+      document.getElementById("sess-forgot").checked = Number(s.cardAdjustment) === -30 && getSessionCardFee(s) === 0;
       document.getElementById("sess-pay1-method").value = parts[0]?.method || "D";
       document.getElementById("sess-pay1-amount").value = parts[0]?.amount ?? "";
       document.getElementById("sess-pay2-method").value = parts[1]?.method || "A";
